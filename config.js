@@ -1,0 +1,9 @@
+// Firebaseのウェブアプリ設定（公開して問題ない識別用の値です）
+export const firebaseConfig = {
+  apiKey: "AIzaSyD_ed1_p_nNc5TOr563HRPPuS5KRO2cteo",
+  authDomain: "tenpo-share-schedule.firebaseapp.com",
+  projectId: "tenpo-share-schedule",
+  storageBucket: "tenpo-share-schedule.firebasestorage.app",
+  messagingSenderId: "126482711152",
+  appId: "1:126482711152:web:6d6a18f1d8ea7b06d1aab5"
+};

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店舗シェア予定表</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#fbf7f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="店舗シェア">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 店の壁に掛けた予約ボード。迷わず親指で押せる、静かで実用的な道具
+   IDEA: 紙の「時間割シート」— 1時間ごとの行に色のスタンプを押す
+   PICTURE: 当日の時間割そのもの。画面の主役は8時〜23時の15行
+   COLOUR and TYPE: 生成り地、たにやん=夕暮れオレンジ、BEANS=藍、空き=無地。M PLUS Rounded 1c
+   LAYOUT: 上に週の帯、その下に日付と時間割の1カラム。スマホ前提 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf7f1,#16120e);--card:light-dark(#ffffff,#211b15);--ink:light-dark(#1f1812,#f3ebe2);
+  --mute:light-dark(#7a6c60,#a99a8c);--line:light-dark(#e9e0d5,#342b22);
+  --ta:#e0652c;--ta-soft:light-dark(#fde6da,#4a2716);
+  --be:light-dark(#3446ad,#8d9bff);--be-soft:light-dark(#e2e6fb,#232a55);--be-ink:light-dark(#fff,#0e1233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--be);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(4vw,12px) 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 4px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:800;margin:0;line-height:1.2}
+.st{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.st.ok i{background:#2aa66a;box-shadow:0 0 0 4px color-mix(in srgb,#2aa66a 25%,transparent)}
+.st.warn i{background:#d9a21b}.st.bad i{background:#d6453a}
+.me{font-size:14px;color:var(--mute);margin:0 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me b{color:var(--ink)}
+.me button{border:0;background:none;color:var(--be);text-decoration:underline;padding:8px 2px;font-size:14px}
+.week{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 6px}
+.arrow{height:44px;border:0;background:none;font-size:26px;border-radius:12px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{border:0;background:none;border-radius:12px;padding:6px 0 7px;display:grid;justify-items:center;gap:2px;min-height:64px}
+.day b{font-size:18px;font-weight:800;line-height:1.1}
+.day small{font-size:12px;color:var(--mute)}
+.day.sun small{color:#d6453a}.day.sat small{color:var(--be)}
+.day.on{background:var(--ink);color:var(--bg)}.day.on small{color:inherit;opacity:.75}
+.day.today:not(.on) b{text-decoration:underline 3px var(--ta);text-underline-offset:4px}
+.bar{display:flex;width:80%;height:5px;border-radius:3px;overflow:hidden;background:var(--line);gap:1px}
+.bar span{flex:1}.bar .t{background:var(--ta)}.bar .b{background:var(--be)}
+.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:20px 2px 6px}
+h2{font-size:clamp(24px,7vw,32px);font-weight:800;margin:0;line-height:1.05}
+.todaybtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;height:44px;font-size:15px;font-weight:700}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 2px 12px}
+.sum span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sum i{width:12px;height:12px;border-radius:4px;border:1px solid var(--line)}
+.slots{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:grid;grid-template-columns:4.4em minmax(0,1fr);align-items:center;gap:8px;padding:8px 8px 8px 12px;border-top:1px solid var(--line);position:relative}
+.row:first-child{border-top:0}
+.row.now::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--ta)}
+.time{font-size:20px;font-weight:800;line-height:1;white-space:nowrap}
+.time small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:3px}
+.seg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1fr);gap:5px;background:var(--bg);padding:4px;border-radius:14px}
+.pick{height:48px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--mute);padding:0 4px;line-height:1.15;transition:background .15s,transform .1s}
+.pick:active{transform:scale(.97)}
+.pick[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.pick.t[aria-pressed=true]{background:var(--ta);color:#fff}
+.pick.b[aria-pressed=true]{background:var(--be);color:var(--be-ink)}
+.row.t{background:var(--ta-soft)}.row.b{background:var(--be-soft)}
+.pick:disabled{cursor:not-allowed;opacity:.6}
+.note{font-size:13px;color:var(--mute);margin:12px 4px 0}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;align-items:end;justify-items:center;z-index:9;padding:12px}
+.sheet[hidden]{display:none}
+.box{background:var(--card);border-radius:20px;padding:20px;width:min(100%,460px);box-shadow:0 20px 50px rgb(0 0 0/.3)}
+.box p{margin:0 0 16px;font-size:17px;font-weight:700}
+.box .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.box .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box .bt{background:var(--ta);color:#fff;border-color:var(--ta)}
+.box .bb{background:var(--be);color:var(--be-ink);border-color:var(--be)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.toast.show{opacity:1}
+.block{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:20px;font-size:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:380px){.pick{font-size:12.5px}.row{grid-template-columns:3.8em minmax(0,1fr);padding-left:8px}.time{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>店舗シェア予定表</h1>
+    <span id="st" class="st"><i></i><span>接続中…</span></span>
+  </header>
+  <div class="me" id="me"></div>
+  <div id="main">
+    <nav class="week" aria-label="週の切り替え">
+      <button class="arrow" id="prev" aria-label="前の週">‹</button>
+      <div class="days" id="days"></div>
+      <button class="arrow" id="next" aria-label="次の週">›</button>
+    </nav>
+    <div class="dayhead">
+      <h2 id="dtitle"></h2>
+      <button class="todaybtn" id="today">今日</button>
+    </div>
+    <div class="sum" id="sum"></div>
+    <ol class="slots" id="slots"></ol>
+    <p class="note">お客さんが入ったら、その時間の自分のお店を押すだけ。取り消すときは「空き」を押します。相手のお店が入っている時間を変えるときは確認が出ます。</p>
+  </div>
+  <div class="block" id="blocked" hidden></div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sq">
+    <p id="sq"></p>
+    <div class="btns" id="sbtns"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+// ---------- 画面（共通） ----------
+const HOURS = Array.from({length:15},(_,i)=>8+i);
+const WHO = {t:'ほぐしのたにやん', b:'BEANS'};
+const WD = '日月火水木金土';
+const pad = n => String(n).padStart(2,'0');
+const key = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => { const x = new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+const $ = id => document.getElementById(id);
+const ls = { get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} } };
+
+let sel = key(new Date());
+let weekStart = mondayOf(new Date());
+let data = {};
+let backend = null, unsub = null, canWrite = true;
+let online = navigator.onLine, synced = false, stale = false, loadTimer = null;
+let me = ls.get('share-me');
+const queues = {};
+
+const slotsOf = date => data[date] || {};
+const val = v => (v === 't' || v === 'b') ? v : null;
+
+function renderMe(){
+  $('me').innerHTML = me ? `あなた：<b>${WHO[me]}</b><button id="chg">変更</button>` : '';
+  const c = $('chg'); if(c) c.addEventListener('click', chooseMe);
+}
+
+function renderDays(){
+  const today = key(new Date());
+  $('days').innerHTML = Array.from({length:7},(_,i)=>{
+    const d = addDays(weekStart,i), k = key(d), s = slotsOf(k);
+    const bar = HOURS.map(h=>`<span class="${val(s[h])||''}"></span>`).join('');
+    const cls = ['day', k===sel?'on':'', k===today?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':''].join(' ');
+    return `<button class="${cls}" data-d="${k}" aria-pressed="${k===sel}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><div class="bar">${bar}</div></button>`;
+  }).join('');
+}
+
+function renderSlots(){
+  const d = parse(sel), s = slotsOf(sel), now = new Date();
+  const isToday = sel === key(now);
+  $('dtitle').textContent = `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  let nt = 0, nb = 0;
+  HOURS.forEach(h=>{ const v = val(s[h]); if(v==='t') nt++; if(v==='b') nb++; });
+  $('sum').innerHTML = `<span><i style="background:var(--ta)"></i>たにやん ${nt}時間</span><span><i style="background:var(--be)"></i>BEANS ${nb}時間</span><span><i></i>空き ${15-nt-nb}時間</span>`;
+  const off = !backend || !online || !canWrite;
+  $('slots').innerHTML = HOURS.map(h=>{
+    const v = val(s[h]);
+    const nowCls = isToday && now.getHours()===h ? ' now' : '';
+    const btn = (w,label) => `<button class="pick ${w||'e'}" data-h="${h}" data-w="${w}" aria-pressed="${(v||'')===w}" ${off?'disabled':''}>${label}</button>`;
+    return `<li class="row ${v||''}${nowCls}">
+      <div class="time">${h}:00<small>〜${h+1}:00</small></div>
+      <div class="seg">${btn('','空き')}${btn('t','ほぐしの<br>たにやん')}${btn('b','BEANS')}</div></li>`;
+  }).join('');
+}
+
+function render(){ renderDays(); renderSlots(); }
+
+function status(){
+  let cls = 'warn', txt = '同期中…';
+  if(!backend){ cls = 'bad'; txt = '同期できません'; }
+  else if(!online){ cls = 'bad'; txt = 'オフライン（見るだけ）'; }
+  else if(!canWrite){ cls = 'warn'; txt = '見るだけ'; }
+  else if(stale){ cls = 'warn'; txt = 'つながりにくい状態'; }
+  else if(synced){ cls = 'ok'; txt = 'リアルタイム同期中'; }
+  const el = $('st'); el.className = 'st ' + cls; el.lastElementChild.textContent = txt;
+}
+
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2800); }
+
+function subscribe(){
+  if(!backend) return;
+  if(unsub) unsub();
+  synced = false; stale = false; status();
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(()=>{ stale = true; status(); toast('つながりにくい状態です。表示が古いかもしれません'); }, 10000);
+  const from = key(weekStart), to = key(addDays(weekStart,6));
+  unsub = backend.subscribe(from, to, (docs, fromCache)=>{
+    for(let i=0;i<7;i++) delete data[key(addDays(weekStart,i))];
+    docs.forEach(v=>{ data[v.date] = v.slots || {}; });
+    if(!fromCache){ synced = true; stale = false; clearTimeout(loadTimer); }
+    status(); render();
+  }, ()=>{
+    clearTimeout(loadTimer); synced = false; stale = true; status();
+    toast('同期が止まりました。ページを開き直してください');
+  });
+}
+
+function write(date, h, v){
+  const prev = slotsOf(date)[h] ?? null;
+  data[date] = {...slotsOf(date), [h]: v};
+  render();
+  queues[date] = (queues[date] || Promise.resolve()).then(()=>backend.write(date, h, v)).catch(e=>{
+    data[date] = {...slotsOf(date), [h]: prev}; render();
+    if(e && e.denied){ canWrite = false; status(); render(); toast('書き込みが許可されていません'); }
+    else toast('保存できませんでした。電波を確認してもう一度押してください');
+  });
+}
+
+function sheet(text, buttons){
+  $('sq').textContent = text;
+  $('sbtns').innerHTML = buttons.map((b,i)=>`<button class="${b.cls||''}" data-i="${i}">${b.label}</button>`).join('');
+  $('sbtns').onclick = e => { const b = e.target.closest('button'); if(!b) return; const f = buttons[+b.dataset.i].fn; $('sheet').hidden = true; if(f) f(); };
+  $('sheet').hidden = false;
+}
+$('sheet').addEventListener('click', e=>{ if(e.target.id === 'sheet' && me) $('sheet').hidden = true; });
+
+function chooseMe(){
+  sheet('あなたはどちらのお店の方ですか？', [
+    {label:'ほぐしのたにやん', cls:'bt', fn:()=>{ me='t'; ls.set('share-me','t'); renderMe(); }},
+    {label:'BEANS', cls:'bb', fn:()=>{ me='b'; ls.set('share-me','b'); renderMe(); }}
+  ]);
+}
+
+$('slots').addEventListener('click', e=>{
+  const b = e.target.closest('.pick'); if(!b || b.disabled) return;
+  const h = b.dataset.h, target = b.dataset.w || null, cur = val(slotsOf(sel)[h]);
+  if(target === cur) return;
+  const mine = me || target || cur;
+  if(cur && cur !== mine){
+    const msg = target
+      ? `${h}:00〜は「${WHO[cur]}」が入っています。「${WHO[target]}」に変更しますか？`
+      : `${h}:00〜の「${WHO[cur]}」の予定を取り消して空きにしますか？`;
+    sheet(msg, [{label:'やめる'}, {label: target ? '変更する' : '空きにする', cls:'go', fn:()=>write(sel, h, target)}]);
+    return;
+  }
+  write(sel, h, target);
+});
+
+$('days').addEventListener('click', e=>{ const b = e.target.closest('.day'); if(!b) return; sel = b.dataset.d; render(); });
+function shift(n){ weekStart = addDays(weekStart, 7*n); sel = key(addDays(parse(sel), 7*n)); render(); subscribe(); }
+$('prev').addEventListener('click', ()=>shift(-1));
+$('next').addEventListener('click', ()=>shift(1));
+$('today').addEventListener('click', ()=>{
+  const t = new Date(), ws = mondayOf(t); sel = key(t);
+  if(key(ws) !== key(weekStart)){ weekStart = ws; subscribe(); }
+  render();
+});
+window.addEventListener('online', ()=>{ online = true; status(); render(); });
+window.addEventListener('offline', ()=>{ online = false; status(); render(); });
+setInterval(renderSlots, 60000);
+
+function block(html){ $('main').hidden = true; $('blocked').hidden = false; $('blocked').innerHTML = html; }
+
+render(); status(); renderMe();
+if(!me) chooseMe();
+
+// ---------- 同期の仕組み ----------
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, doc, setDoc, deleteField, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+
+const m = location.hash.match(/^#([A-Za-z0-9]{16,})$/);
+const board = m ? m[1] : ls.get('share-board');
+if(board) ls.set('share-board', board);
+
+if(!firebaseConfig || !firebaseConfig.projectId){
+  block('<b>まだ準備中です。</b><br>同期の設定（config.js）が入っていません。');
+}else if(!board){
+  block('<b>共有リンクから開いてください。</b><br>送られてきたURL（最後に # から始まる文字があるもの）をそのまま開くと使えます。');
+}else{
+  const app = initializeApp(firebaseConfig);
+  let fs;
+  try{ fs = initializeFirestore(app, {localCache: persistentLocalCache()}); }catch(_){ fs = getFirestore(app); }
+  const col = collection(fs, 'boards', board, 'days');
+  backend = {
+    subscribe(from, to, next, err){
+      return onSnapshot(query(col, where('date','>=',from), where('date','<=',to)), {includeMetadataChanges:true},
+        snap => next(snap.docs.map(d=>d.data()), snap.metadata.fromCache),
+        e => { if(e && e.code === 'permission-denied'){ block('<b>このリンクでは開けません。</b><br>正しい共有リンクを確認してください。'); } err(e); });
+    },
+    async write(date, h, v){
+      try{ await setDoc(doc(col, date), {date, slots:{[h]: v ? v : deleteField()}}, {merge:true}); }
+      catch(e){ if(e && e.code === 'permission-denied') e.denied = true; throw e; }
+    }
+  };
+  status(); render(); subscribe();
+}
+
+</script>
+</body>
+</html>
