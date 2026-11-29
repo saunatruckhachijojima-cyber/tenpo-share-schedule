@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>予約管理（たにやん専用）</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="予約管理">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.list{display:grid;gap:8px;margin-bottom:18px}
+.bk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-left:6px solid var(--rs)}
+.bk.tel{border-left-color:var(--ta)}
+.bk .tt{font-size:20px;font-weight:800;white-space:nowrap}
+.bk .tt small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.bk a{color:var(--be);font-weight:700;white-space:nowrap}
+.bk .who{font-weight:800}
+.bk .sub{font-size:13px;color:var(--mute)}
+.half{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px 6px 12px;border-top:1px solid var(--line);min-height:52px}
+.half:first-child{border-top:0}
+.half .tm2{font-weight:800}
+.half .lab{font-size:14px;font-weight:700}
+.half.t{background:var(--ta-soft)}.half.b{background:var(--be-soft)}.half.r{background:var(--rs-soft)}
+.mini{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;padding:0 10px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:16px 0 10px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:120px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>予約管理</h1>
+    <span id="st" class="st"><i></i><span>接続中…</span></span>
+  </header>
+  <div id="main" hidden>
+    <nav class="week" aria-label="週の切り替え">
+      <button class="arrow" id="prev" aria-label="前の週">‹</button>
+      <div class="days" id="days"></div>
+      <button class="arrow" id="next" aria-label="次の週">›</button>
+    </nav>
+    <div class="dayhead"><h2 id="dtitle"></h2><button class="pill" id="today">今日</button></div>
+    <div class="tabs">
+      <button class="btn" id="tabList" aria-pressed="true">予約一覧</button>
+      <button class="btn" id="tabGrid" aria-pressed="false">時間表（受付停止・電話予約）</button>
+    </div>
+    <div id="viewList"></div>
+    <div id="viewGrid" hidden><ol class="slots" id="grid"></ol>
+      <p class="note">「たにやん使用」にした時間はネット予約を受け付けません（休み・私用・BEANSと同じ扱い）。「電話予約」でお客様の予約を手で入れられます。</p>
+    </div>
+  </div>
+  <div class="block" id="blocked" hidden></div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" id="box"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, dayStart, hm, mdw, dnum, wday, registerRole, watchSlots, notify, esc, randomPin, normPhone, ls } from './common.js';
+import { doc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
+
+const $ = id => document.getElementById(id);
+const WDS = '日月火水木金土';
+let sel = dayStart(Date.now());
+let weekStart = sel - ((wday(sel) + 6) % 7) * DAY;
+let slots = {}, books = {}, unsubS = null, unsubB = null, synced = false;
+const KIND = { t: 'たにやん使用', b: 'BEANS', r: 'お客様予約' };
+
+function render() {
+  const today = dayStart(Date.now());
+  $('days').innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = weekStart + i * DAY, w = wday(d);
+    const n = Object.values(books).filter(b => b.status === 'active' && b.t >= d && b.t < d + DAY).length;
+    const cls = ['day', d === sel ? 'on' : '', d === today ? 'today' : '', w === 0 ? 'sun' : '', w === 6 ? 'sat' : ''].join(' ');
+    return `<button class="${cls}" data-d="${d}"><small>${WDS[w]}</small><b>${dnum(d)}</b><small>${n ? n + '件' : ''}</small></button>`;
+  }).join('');
+  $('dtitle').textContent = mdw(sel);
+  const list = Object.entries(books).filter(([, b]) => b.status === 'active' && b.t >= sel && b.t < sel + DAY).sort((a, b) => a[1].t - b[1].t);
+  $('viewList').innerHTML = list.length ? `<div class="list">${list.map(([id, b]) => `
+    <div class="card bk ${b.src}">
+      <div class="tt">${hm(b.t)}<small>〜${hm(b.t + b.dur * MIN)}</small></div>
+      <div><div class="who">${esc(b.name)} 様</div><div class="sub">${esc(b.course)}・${b.src === 'tel' ? '電話予約' : 'WEB予約'}・キー${esc(b.pin)}</div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>
+      <button class="mini" data-cancel="${id}">取消</button>
+    </div>`).join('')}</div>` : `<div class="card empty" style="text-align:center;color:var(--mute)">この日の予約はありません</div>`;
+  const rows = [];
+  for (let t = sel + OPEN * H; t < sel + CLOSE * H; t += SLOT) {
+    const s = slots[t], k = s ? s.kind : '';
+    let lab = k ? KIND[k] : '空き', act = '';
+    if (k === 'r') { const b = books[s.bid]; lab = b ? `${esc(b.name)} 様（${esc(b.course)}）` : 'お客様予約'; }
+    else if (k === 't') act = `<button class="mini" data-free="${t}">空きに戻す</button>`;
+    else if (k === 'b') act = '';
+    else act = `<button class="mini" data-stop="${t}">たにやん使用</button> <button class="mini" data-tel="${t}">電話予約</button>`;
+    rows.push(`<li class="half ${k}"><span class="tm2">${hm(t)}</span><span class="lab">${lab}</span><span>${act}</span></li>`);
+  }
+  $('grid').innerHTML = rows.join('');
+}
+function status(cls, txt) { $('st').className = 'st ' + cls; $('st').lastElementChild.textContent = txt; }
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+function open(html) { $('box').innerHTML = html; $('sheet').hidden = false; }
+function close() { $('sheet').hidden = true; }
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') close(); });
+
+function subscribe() {
+  if (unsubS) unsubS(); if (unsubB) unsubB();
+  const from = weekStart, to = weekStart + 7 * DAY;
+  unsubS = watchSlots(from, to, (m, fc) => { slots = m; if (!fc) { synced = true; status('ok', 'リアルタイム同期中'); } render(); }, () => status('bad', '同期が止まりました'));
+  unsubB = onSnapshot(query(collection(db, 'bookings'), where('t', '>=', from), where('t', '<', to)), snap => {
+    books = {}; snap.docs.forEach(d => books[d.id] = d.data()); render();
+  }, () => status('bad', '予約を読めません'));
+}
+
+async function cancelBooking(id) {
+  const b = books[id]; if (!b) return;
+  const wb = writeBatch(db);
+  wb.update(doc(db, 'bookings', id), { status: 'cancelled', cancelledAt: serverTimestamp() });
+  for (let x = b.t; x < b.t + b.dur * MIN; x += SLOT) if (slots[x] && slots[x].bid === id) wb.delete(doc(db, 'slots', String(x)));
+  try { await wb.commit(); notify({ type: 'cancel', bid: id, t: b.t, by: 'admin' }); toast('取り消しました'); } catch (_) { toast('取り消せませんでした'); }
+}
+async function setStop(t, on) {
+  const wb = writeBatch(db);
+  if (on) wb.set(doc(db, 'slots', String(t)), { t, kind: 't', by: 't' }); else wb.delete(doc(db, 'slots', String(t)));
+  try { await wb.commit(); } catch (_) { toast('保存できませんでした'); }
+}
+function telForm(t, err = '') {
+  open(`<h3>電話予約を入れる（${mdw(t)} ${hm(t)}〜）</h3>
+    <form id="tf">
+      <div class="field"><label for="tc">コース</label><select id="tc">${COURSES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label for="tn">お名前</label><input id="tn" maxlength="40" required></div>
+      <div class="field"><label for="tp">電話番号</label><input id="tp" type="tel" inputmode="numeric" required></div>
+      ${err ? `<p class="note" style="color:#c23b30;font-weight:700">${esc(err)}</p>` : ''}
+      <div class="btns"><button type="button" class="btn" id="tx">戻る</button><button class="btn ta">予約を入れる</button></div>
+    </form>`);
+  $('tx').onclick = close;
+  $('tf').onsubmit = async e => {
+    e.preventDefault();
+    const c = COURSES.find(x => x.id === $('tc').value), name = $('tn').value.trim(), phone = normPhone($('tp').value);
+    if (!/^0[0-9]{9,10}$/.test(phone)) return telForm(t, '電話番号を確認してください');
+    for (let x = t; x < t + c.dur * MIN; x += SLOT) if (slots[x]) return telForm(t, 'その時間は埋まっています');
+    if (t + c.dur * MIN > dayStart(t) + CLOSE * H) return telForm(t, '23時を超えます');
+    const ref = doc(collection(db, 'bookings')), pin = randomPin(), wb = writeBatch(db);
+    wb.set(ref, { t, dur: c.dur, course: c.name, name, phone, pin, uid: auth.currentUser.uid, status: 'active', createdAt: serverTimestamp(), src: 'tel' });
+    for (let x = t; x < t + c.dur * MIN; x += SLOT) wb.set(doc(db, 'slots', String(x)), { t: x, kind: 'r', bid: ref.id });
+    try { await wb.commit(); close(); toast(`電話予約を入れました（削除キー ${pin}）`); } catch (_) { telForm(t, '保存できませんでした'); }
+  };
+}
+
+$('days').onclick = e => { const b = e.target.closest('.day'); if (!b) return; sel = +b.dataset.d; render(); };
+function shift(n) { weekStart += 7 * n * DAY; sel += 7 * n * DAY; subscribe(); render(); }
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+$('today').onclick = () => { const t = dayStart(Date.now()), ws = t - ((wday(t) + 6) % 7) * DAY; sel = t; if (ws !== weekStart) { weekStart = ws; subscribe(); } render(); };
+function tab(g) { $('viewList').hidden = g; $('viewGrid').hidden = !g; $('tabList').setAttribute('aria-pressed', !g); $('tabGrid').setAttribute('aria-pressed', g); }
+$('tabList').onclick = () => tab(false); $('tabGrid').onclick = () => tab(true);
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cancel]');
+  if (c) { const b = books[c.dataset.cancel]; open(`<p>${esc(b.name)} 様（${mdw(b.t)} ${hm(b.t)}〜）の予約を取り消しますか？</p><div class="btns"><button class="btn" id="n">やめる</button><button class="btn warn" id="y">取り消す</button></div>`); $('n').onclick = close; $('y').onclick = () => { close(); cancelBooking(c.dataset.cancel); }; return; }
+  const s = e.target.closest('[data-stop]'); if (s) return setStop(+s.dataset.stop, true);
+  const f = e.target.closest('[data-free]'); if (f) return setStop(+f.dataset.free, false);
+  const tl = e.target.closest('[data-tel]'); if (tl) return telForm(+tl.dataset.tel);
+});
+
+const m = location.hash.match(/^#([A-Za-z0-9]{16,})$/);
+const key = m ? m[1] : ls.get('admin-key', null);
+function block(h) { $('main').hidden = true; $('blocked').hidden = false; $('blocked').innerHTML = h; }
+if (!key) block('<b>管理用リンクから開いてください。</b>');
+else registerRole('admins', key).then(ok => {
+  if (!ok) { block('<b>このリンクでは開けません。</b>'); return; }
+  ls.set('admin-key', key); $('main').hidden = false; status('warn', '同期中…'); subscribe(); render();
+}).catch(() => block('<b>接続できませんでした。</b>'));
+</script>
+</body>
+</html>

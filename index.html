@@ -3,301 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>店舗シェア予定表</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ほぐしのたにやん WEB予約</title>
+<script>/* 間借り表の古いリンク（#合言葉つき）は間借り表へ */ if(/^#[A-Za-z0-9]{16,}$/.test(location.hash)) location.replace('share.html'+location.hash);</script>
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fbf7f1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="店舗シェア">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-/* VOICE: 店の壁に掛けた予約ボード。迷わず親指で押せる、静かで実用的な道具
-   IDEA: 紙の「時間割シート」— 1時間ごとの行に色のスタンプを押す
-   PICTURE: 当日の時間割そのもの。画面の主役は8時〜23時の15行
-   COLOUR and TYPE: 生成り地、たにやん=夕暮れオレンジ、BEANS=藍、空き=無地。M PLUS Rounded 1c
-   LAYOUT: 上に週の帯、その下に日付と時間割の1カラム。スマホ前提 */
-:root{color-scheme:light dark;
-  --bg:light-dark(#fbf7f1,#16120e);--card:light-dark(#ffffff,#211b15);--ink:light-dark(#1f1812,#f3ebe2);
-  --mute:light-dark(#7a6c60,#a99a8c);--line:light-dark(#e9e0d5,#342b22);
-  --ta:#e0652c;--ta-soft:light-dark(#fde6da,#4a2716);
-  --be:light-dark(#3446ad,#8d9bff);--be-soft:light-dark(#e2e6fb,#232a55);--be-ink:light-dark(#fff,#0e1233)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--be);outline-offset:2px}
-.wrap{max-width:680px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(4vw,12px) 40px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 4px;flex-wrap:wrap}
-h1{font-size:20px;font-weight:800;margin:0;line-height:1.2}
-.st{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.st i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
-.st.ok i{background:#2aa66a;box-shadow:0 0 0 4px color-mix(in srgb,#2aa66a 25%,transparent)}
-.st.warn i{background:#d9a21b}.st.bad i{background:#d6453a}
-.me{font-size:14px;color:var(--mute);margin:0 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.me b{color:var(--ink)}
-.me button{border:0;background:none;color:var(--be);text-decoration:underline;padding:8px 2px;font-size:14px}
-.week{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 6px}
-.arrow{height:44px;border:0;background:none;font-size:26px;border-radius:12px;color:var(--mute)}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.day{border:0;background:none;border-radius:12px;padding:6px 0 7px;display:grid;justify-items:center;gap:2px;min-height:64px}
-.day b{font-size:18px;font-weight:800;line-height:1.1}
-.day small{font-size:12px;color:var(--mute)}
-.day.sun small{color:#d6453a}.day.sat small{color:var(--be)}
-.day.on{background:var(--ink);color:var(--bg)}.day.on small{color:inherit;opacity:.75}
-.day.today:not(.on) b{text-decoration:underline 3px var(--ta);text-underline-offset:4px}
-.bar{display:flex;width:80%;height:5px;border-radius:3px;overflow:hidden;background:var(--line);gap:1px}
-.bar span{flex:1}.bar .t{background:var(--ta)}.bar .b{background:var(--be)}
-.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:20px 2px 6px}
-h2{font-size:clamp(24px,7vw,32px);font-weight:800;margin:0;line-height:1.05}
-.todaybtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;height:44px;font-size:15px;font-weight:700}
-.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 2px 12px}
-.sum span{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.sum i{width:12px;height:12px;border-radius:4px;border:1px solid var(--line)}
-.slots{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.row{display:grid;grid-template-columns:4.4em minmax(0,1fr);align-items:center;gap:8px;padding:8px 8px 8px 12px;border-top:1px solid var(--line);position:relative}
-.row:first-child{border-top:0}
-.row.now::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--ta)}
-.time{font-size:20px;font-weight:800;line-height:1;white-space:nowrap}
-.time small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:3px}
-.seg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1fr);gap:5px;background:var(--bg);padding:4px;border-radius:14px}
-.pick{height:48px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:700;color:var(--mute);padding:0 4px;line-height:1.15;transition:background .15s,transform .1s}
-.pick:active{transform:scale(.97)}
-.pick[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}
-.pick.t[aria-pressed=true]{background:var(--ta);color:#fff}
-.pick.b[aria-pressed=true]{background:var(--be);color:var(--be-ink)}
-.row.t{background:var(--ta-soft)}.row.b{background:var(--be-soft)}
-.pick:disabled{cursor:not-allowed;opacity:.6}
-.note{font-size:13px;color:var(--mute);margin:12px 4px 0}
-.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;align-items:end;justify-items:center;z-index:9;padding:12px}
-.sheet[hidden]{display:none}
-.box{background:var(--card);border-radius:20px;padding:20px;width:min(100%,460px);box-shadow:0 20px 50px rgb(0 0 0/.3)}
-.box p{margin:0 0 16px;font-size:17px;font-weight:700}
-.box .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.box button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
-.box .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.box .bt{background:var(--ta);color:#fff;border-color:var(--ta)}
-.box .bb{background:var(--be);color:var(--be-ink);border-color:var(--be)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
-.toast.show{opacity:1}
-.block{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:20px;font-size:16px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:380px){.pick{font-size:12.5px}.row{grid-template-columns:3.8em minmax(0,1fr);padding-left:8px}.time{font-size:17px}}
+.hero{background:var(--ta);color:#fff;border-radius:22px;padding:20px 20px 18px;margin:6px 0 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgb(255 255 255/.14)}
+.hero h1{font-size:clamp(24px,7vw,32px);margin:0 0 4px}
+.hero p{margin:0;font-size:15px;opacity:.95}
+.step{margin:22px 2px 10px;display:flex;align-items:baseline;gap:10px}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;flex:none}
+.step span{font-size:18px;font-weight:800}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.course{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px;text-align:left;padding:10px 14px}
+.course small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.course[aria-pressed=true]{border-color:var(--ta);background:var(--ta-soft)}
+.cnt{font-size:11px;color:var(--rs);font-weight:700}
+.day.on .cnt{color:inherit}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tm{height:56px;border-radius:14px;border:2px solid var(--rs);background:var(--card);color:var(--rs);font-weight:800;font-size:18px}
+.tm:disabled{border:1px dashed var(--line);color:var(--mute);background:transparent;font-weight:500;font-size:15px;cursor:default}
+.empty{color:var(--mute);padding:16px;text-align:center}
+.pin{font-size:56px;font-weight:800;letter-spacing:.18em;text-align:center;background:var(--bg);border-radius:16px;padding:10px 0;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.summary{background:var(--bg);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:16px}
+.summary div{display:flex;justify-content:space-between;gap:10px}
+.summary dt{color:var(--mute)}
+.mine{display:grid;gap:8px;margin-top:10px}
+.mine .card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
+.foot{margin-top:28px;display:grid;gap:10px}
+.shop{font-size:14px;color:var(--mute);text-align:center;margin-top:18px}
+.err{color:#c23b30;font-weight:700;font-size:14px;margin:-4px 0 12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>店舗シェア予定表</h1>
+    <span></span>
     <span id="st" class="st"><i></i><span>接続中…</span></span>
   </header>
-  <div class="me" id="me"></div>
-  <div id="main">
-    <nav class="week" aria-label="週の切り替え">
-      <button class="arrow" id="prev" aria-label="前の週">‹</button>
-      <div class="days" id="days"></div>
-      <button class="arrow" id="next" aria-label="次の週">›</button>
-    </nav>
-    <div class="dayhead">
-      <h2 id="dtitle"></h2>
-      <button class="todaybtn" id="today">今日</button>
-    </div>
-    <div class="sum" id="sum"></div>
-    <ol class="slots" id="slots"></ol>
-    <p class="note">お客さんが入ったら、その時間の自分のお店を押すだけ。取り消すときは「空き」を押します。相手のお店が入っている時間を変えるときは確認が出ます。</p>
+  <section class="hero">
+    <h1 id="shopName">ほぐしのたにやん</h1>
+    <p>かんたんWEB予約｜お名前と電話番号だけでOK</p>
+  </section>
+
+  <div id="mineWrap" hidden>
+    <div class="step"><span>あなたのご予約</span></div>
+    <div class="mine" id="mine"></div>
   </div>
-  <div class="block" id="blocked" hidden></div>
-</div>
-<div class="sheet" id="sheet" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sq">
-    <p id="sq"></p>
-    <div class="btns" id="sbtns"></div>
+
+  <div class="step"><b>1</b><span>コースを選ぶ</span></div>
+  <div class="courses" id="courses"></div>
+
+  <div class="step"><b>2</b><span>日にちを選ぶ</span></div>
+  <nav class="week nonav"><div class="days" id="days" style="--n:8"></div></nav>
+
+  <div class="step"><b>3</b><span id="timeTitle">時間を選ぶ</span></div>
+  <div class="times" id="times"></div>
+  <p class="note">ご予約は1時間後以降〜1週間先まで受け付けています。</p>
+
+  <div class="foot">
+    <button class="btn" id="otherCancel">予約をキャンセルしたい（別のスマホで予約した方）</button>
   </div>
+  <p class="shop" id="shop"></p>
 </div>
+
+<div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" id="box"></div></div>
 <div class="toast" id="toast" role="status"></div>
+
 <script type="module">
-// ---------- 画面（共通） ----------
-const HOURS = Array.from({length:15},(_,i)=>8+i);
-const WHO = {t:'ほぐしのたにやん', b:'BEANS'};
-const WD = '日月火水木金土';
-const pad = n => String(n).padStart(2,'0');
-const key = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
-const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
-const mondayOf = d => { const x = new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, SHOP, dayStart, hm, mdw, dnum, wday, signIn, watchSlots, notify, ls, esc, randomPin, normPhone } from './common.js';
+import { doc, collection, writeBatch, serverTimestamp, getDoc } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
+
 const $ = id => document.getElementById(id);
-const ls = { get(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} } };
+const WDS = '日月火水木金土';
+const NDAYS = 8;
+const today = dayStart(Date.now());
+let course = COURSES[COURSES.length > 1 ? 1 : 0];
+let sel = today;
+let slots = {}, ready = false, synced = false, online = navigator.onLine, user = null;
+let mine = ls.get('my-bookings', []);
 
-let sel = key(new Date());
-let weekStart = mondayOf(new Date());
-let data = {};
-let backend = null, unsub = null, canWrite = true;
-let online = navigator.onLine, synced = false, stale = false, loadTimer = null;
-let me = ls.get('share-me');
-const queues = {};
+if (SHOP && SHOP.name) { $('shopName').textContent = SHOP.name; document.title = SHOP.name + ' WEB予約'; }
+$('shop').innerHTML = [SHOP && SHOP.address ? esc(SHOP.address) : '', SHOP && SHOP.tel ? `お電話：<a href="tel:${esc(SHOP.tel)}">${esc(SHOP.tel)}</a>` : ''].filter(Boolean).join('<br>');
 
-const slotsOf = date => data[date] || {};
-const val = v => (v === 't' || v === 'b') ? v : null;
-
-function renderMe(){
-  $('me').innerHTML = me ? `あなた：<b>${WHO[me]}</b><button id="chg">変更</button>` : '';
-  const c = $('chg'); if(c) c.addEventListener('click', chooseMe);
+function free(t) { return !slots[t]; }
+function canStart(t, dur) {
+  const now = Date.now();
+  if (t < now + H || t >= now + NDAYS * DAY) return false;
+  const day = dayStart(t);
+  if (t < day + OPEN * H || t + dur * MIN > day + CLOSE * H) return false;
+  for (let x = t; x < t + dur * MIN; x += SLOT) if (!free(x)) return false;
+  return true;
 }
+function startsOf(day, dur) { const a = []; for (let t = day + OPEN * H; t + dur * MIN <= day + CLOSE * H; t += SLOT) a.push(t); return a; }
 
-function renderDays(){
-  const today = key(new Date());
-  $('days').innerHTML = Array.from({length:7},(_,i)=>{
-    const d = addDays(weekStart,i), k = key(d), s = slotsOf(k);
-    const bar = HOURS.map(h=>`<span class="${val(s[h])||''}"></span>`).join('');
-    const cls = ['day', k===sel?'on':'', k===today?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':''].join(' ');
-    return `<button class="${cls}" data-d="${k}" aria-pressed="${k===sel}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><div class="bar">${bar}</div></button>`;
+function renderCourses() {
+  $('courses').innerHTML = COURSES.map(c => `<button class="course" data-id="${c.id}" aria-pressed="${c.id === course.id}">${esc(c.name)}<small>${c.dur}分</small></button>`).join('');
+}
+function renderDays() {
+  $('days').innerHTML = Array.from({ length: NDAYS }, (_, i) => {
+    const d = today + i * DAY, w = wday(d);
+    const n = ready ? startsOf(d, course.dur).filter(t => canStart(t, course.dur)).length : 0;
+    const cls = ['day', d === sel ? 'on' : '', d === today ? 'today' : '', w === 0 ? 'sun' : '', w === 6 ? 'sat' : ''].join(' ');
+    return `<button class="${cls}" data-d="${d}" aria-pressed="${d === sel}"><small>${i === 0 ? '今日' : WDS[w]}</small><b>${dnum(d)}</b><span class="cnt">${ready ? (n ? '空きあり' : '×') : ''}</span></button>`;
   }).join('');
 }
-
-function renderSlots(){
-  const d = parse(sel), s = slotsOf(sel), now = new Date();
-  const isToday = sel === key(now);
-  $('dtitle').textContent = `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
-  let nt = 0, nb = 0;
-  HOURS.forEach(h=>{ const v = val(s[h]); if(v==='t') nt++; if(v==='b') nb++; });
-  $('sum').innerHTML = `<span><i style="background:var(--ta)"></i>たにやん ${nt}時間</span><span><i style="background:var(--be)"></i>BEANS ${nb}時間</span><span><i></i>空き ${15-nt-nb}時間</span>`;
-  const off = !backend || !online || !canWrite;
-  $('slots').innerHTML = HOURS.map(h=>{
-    const v = val(s[h]);
-    const nowCls = isToday && now.getHours()===h ? ' now' : '';
-    const btn = (w,label) => `<button class="pick ${w||'e'}" data-h="${h}" data-w="${w}" aria-pressed="${(v||'')===w}" ${off?'disabled':''}>${label}</button>`;
-    return `<li class="row ${v||''}${nowCls}">
-      <div class="time">${h}:00<small>〜${h+1}:00</small></div>
-      <div class="seg">${btn('','空き')}${btn('t','ほぐしの<br>たにやん')}${btn('b','BEANS')}</div></li>`;
-  }).join('');
+function renderTimes() {
+  $('timeTitle').textContent = `時間を選ぶ（${mdw(sel)}）`;
+  if (!ready) { $('times').innerHTML = `<div class="empty">読み込み中…</div>`; return; }
+  const list = startsOf(sel, course.dur);
+  const ok = list.filter(t => canStart(t, course.dur));
+  if (!ok.length) { $('times').innerHTML = `<div class="empty">この日は空きがありません。別の日をお選びください。</div>`; return; }
+  $('times').innerHTML = list.filter(t => t >= Date.now()).map(t => canStart(t, course.dur)
+    ? `<button class="tm" data-t="${t}">${hm(t)}</button>`
+    : `<button class="tm" disabled>${hm(t)} ×</button>`).join('');
 }
-
-function render(){ renderDays(); renderSlots(); }
-
-function status(){
-  let cls = 'warn', txt = '同期中…';
-  if(!backend){ cls = 'bad'; txt = '同期できません'; }
-  else if(!online){ cls = 'bad'; txt = 'オフライン（見るだけ）'; }
-  else if(!canWrite){ cls = 'warn'; txt = '見るだけ'; }
-  else if(stale){ cls = 'warn'; txt = 'つながりにくい状態'; }
-  else if(synced){ cls = 'ok'; txt = 'リアルタイム同期中'; }
-  const el = $('st'); el.className = 'st ' + cls; el.lastElementChild.textContent = txt;
+function renderMine() {
+  const now = Date.now();
+  mine = mine.filter(b => b.t + b.dur * MIN > now);
+  ls.set('my-bookings', mine);
+  const live = mine.filter(b => !ready || (slots[b.t] && slots[b.t].bid === b.bid) || b.t >= now + NDAYS * DAY);
+  $('mineWrap').hidden = !live.length;
+  $('mine').innerHTML = live.map(b => `<div class="card"><div><b>${mdw(b.t)} ${hm(b.t)}〜</b><br><small>${esc(b.course)}　削除キー ${esc(b.pin)}</small></div><button class="btn warn" data-bid="${b.bid}">キャンセル</button></div>`).join('');
 }
+function render() { renderCourses(); renderDays(); renderTimes(); renderMine(); }
 
+function status() {
+  let cls = 'warn', txt = '接続中…';
+  if (!online) { cls = 'bad'; txt = 'オフライン'; }
+  else if (ready && synced) { cls = 'ok'; txt = '最新の空き状況'; }
+  $('st').className = 'st ' + cls; $('st').lastElementChild.textContent = txt;
+}
 let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2800); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
 
-function subscribe(){
-  if(!backend) return;
-  if(unsub) unsub();
-  synced = false; stale = false; status();
-  clearTimeout(loadTimer);
-  loadTimer = setTimeout(()=>{ stale = true; status(); toast('つながりにくい状態です。表示が古いかもしれません'); }, 10000);
-  const from = key(weekStart), to = key(addDays(weekStart,6));
-  unsub = backend.subscribe(from, to, (docs, fromCache)=>{
-    for(let i=0;i<7;i++) delete data[key(addDays(weekStart,i))];
-    docs.forEach(v=>{ data[v.date] = v.slots || {}; });
-    if(!fromCache){ synced = true; stale = false; clearTimeout(loadTimer); }
-    status(); render();
-  }, ()=>{
-    clearTimeout(loadTimer); synced = false; stale = true; status();
-    toast('同期が止まりました。ページを開き直してください');
-  });
+function open(html, dismissable = true) { $('box').innerHTML = html; $('sheet').dataset.d = dismissable ? '1' : ''; $('sheet').hidden = false; const f = $('box').querySelector('input'); if (f) setTimeout(() => f.focus(), 50); }
+function close() { $('sheet').hidden = true; }
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && $('sheet').dataset.d) close(); });
+
+// ---- 予約 ----
+function bookForm(t, err = '', name = '', phone = '') {
+  open(`<h3>ご予約内容</h3>
+    <dl class="summary"><div><dt>コース</dt><dd>${esc(course.name)}</dd></div><div><dt>日時</dt><dd>${mdw(t)} ${hm(t)}〜${hm(t + course.dur * MIN)}</dd></div></dl>
+    <form id="bf">
+      <div class="field"><label for="nm">お名前</label><input id="nm" autocomplete="name" maxlength="40" required value="${esc(name)}" placeholder="例：八丈 太郎"></div>
+      <div class="field"><label for="ph">電話番号</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" required value="${esc(phone)}" placeholder="例：09012345678"><small>ハイフンなしでも大丈夫です</small></div>
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}
+      <div class="btns"><button type="button" class="btn" id="bx">戻る</button><button class="btn ta" id="bs">予約する</button></div>
+    </form>`);
+  $('bx').onclick = close;
+  $('bf').onsubmit = e => { e.preventDefault(); submit(t, $('nm').value.trim(), normPhone($('ph').value)); };
 }
-
-function write(date, h, v){
-  const prev = slotsOf(date)[h] ?? null;
-  data[date] = {...slotsOf(date), [h]: v};
-  render();
-  queues[date] = (queues[date] || Promise.resolve()).then(()=>backend.write(date, h, v)).catch(e=>{
-    data[date] = {...slotsOf(date), [h]: prev}; render();
-    if(e && e.denied){ canWrite = false; status(); render(); toast('書き込みが許可されていません'); }
-    else toast('保存できませんでした。電波を確認してもう一度押してください');
-  });
-}
-
-function sheet(text, buttons){
-  $('sq').textContent = text;
-  $('sbtns').innerHTML = buttons.map((b,i)=>`<button class="${b.cls||''}" data-i="${i}">${b.label}</button>`).join('');
-  $('sbtns').onclick = e => { const b = e.target.closest('button'); if(!b) return; const f = buttons[+b.dataset.i].fn; $('sheet').hidden = true; if(f) f(); };
-  $('sheet').hidden = false;
-}
-$('sheet').addEventListener('click', e=>{ if(e.target.id === 'sheet' && me) $('sheet').hidden = true; });
-
-function chooseMe(){
-  sheet('あなたはどちらのお店の方ですか？', [
-    {label:'ほぐしのたにやん', cls:'bt', fn:()=>{ me='t'; ls.set('share-me','t'); renderMe(); }},
-    {label:'BEANS', cls:'bb', fn:()=>{ me='b'; ls.set('share-me','b'); renderMe(); }}
-  ]);
-}
-
-$('slots').addEventListener('click', e=>{
-  const b = e.target.closest('.pick'); if(!b || b.disabled) return;
-  const h = b.dataset.h, target = b.dataset.w || null, cur = val(slotsOf(sel)[h]);
-  if(target === cur) return;
-  const mine = me || target || cur;
-  if(cur && cur !== mine){
-    const msg = target
-      ? `${h}:00〜は「${WHO[cur]}」が入っています。「${WHO[target]}」に変更しますか？`
-      : `${h}:00〜の「${WHO[cur]}」の予定を取り消して空きにしますか？`;
-    sheet(msg, [{label:'やめる'}, {label: target ? '変更する' : '空きにする', cls:'go', fn:()=>write(sel, h, target)}]);
-    return;
+async function submit(t, name, phone) {
+  if (!name) return bookForm(t, 'お名前を入れてください', name, phone);
+  if (!/^0[0-9]{9,10}$/.test(phone)) return bookForm(t, '電話番号を確認してください（0から始まる10〜11桁）', name, phone);
+  if (!canStart(t, course.dur)) { close(); toast('その時間は埋まってしまいました。別の時間をお選びください'); render(); return; }
+  $('bs').disabled = true; $('bs').textContent = '送信中…';
+  const c = course, pin = randomPin();
+  const ref = doc(collection(db, 'bookings'));
+  const b = writeBatch(db);
+  b.set(ref, { t, dur: c.dur, course: c.name, name, phone, pin, uid: user.uid, status: 'active', createdAt: serverTimestamp(), src: 'web' });
+  for (let x = t; x < t + c.dur * MIN; x += SLOT) b.set(doc(db, 'slots', String(x)), { t: x, kind: 'r', bid: ref.id });
+  try {
+    await b.commit();
+  } catch (e) {
+    close(); toast('その時間は埋まってしまったか、受付時間外です。別の時間をお選びください'); render(); return;
   }
-  write(sel, h, target);
-});
-
-$('days').addEventListener('click', e=>{ const b = e.target.closest('.day'); if(!b) return; sel = b.dataset.d; render(); });
-function shift(n){ weekStart = addDays(weekStart, 7*n); sel = key(addDays(parse(sel), 7*n)); render(); subscribe(); }
-$('prev').addEventListener('click', ()=>shift(-1));
-$('next').addEventListener('click', ()=>shift(1));
-$('today').addEventListener('click', ()=>{
-  const t = new Date(), ws = mondayOf(t); sel = key(t);
-  if(key(ws) !== key(weekStart)){ weekStart = ws; subscribe(); }
+  const rec = { bid: ref.id, t, dur: c.dur, course: c.name, pin, p4: phone.slice(-4) };
+  mine.push(rec); ls.set('my-bookings', mine);
+  notify({ type: 'new', bid: ref.id, t, dur: c.dur, course: c.name, name, phone });
+  open(`<h3>ご予約を受け付けました</h3>
+    <dl class="summary"><div><dt>お名前</dt><dd>${esc(name)} 様</dd></div><div><dt>コース</dt><dd>${esc(c.name)}</dd></div><div><dt>日時</dt><dd>${mdw(t)} ${hm(t)}〜</dd></div></dl>
+    <p style="margin-bottom:4px">キャンセル用の削除キー</p>
+    <div class="pin">${pin}</div>
+    <p style="font-size:15px;font-weight:500">📸 <b>この画面をスクリーンショットで保存してください。</b>キャンセルするときにこの4桁と電話番号の下4桁が必要です。</p>
+    <button class="btn go" style="width:100%" id="ok">閉じる</button>`, false);
+  $('ok').onclick = close;
   render();
-});
-window.addEventListener('online', ()=>{ online = true; status(); render(); });
-window.addEventListener('offline', ()=>{ online = false; status(); render(); });
-setInterval(renderSlots, 60000);
-
-function block(html){ $('main').hidden = true; $('blocked').hidden = false; $('blocked').innerHTML = html; }
-
-render(); status(); renderMe();
-if(!me) chooseMe();
-
-// ---------- 同期の仕組み ----------
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import { initializeFirestore, getFirestore, persistentLocalCache, doc, setDoc, deleteField, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
-import { firebaseConfig } from "./config.js";
-
-const m = location.hash.match(/^#([A-Za-z0-9]{16,})$/);
-const board = m ? m[1] : ls.get('share-board');
-if(board) ls.set('share-board', board);
-
-if(!firebaseConfig || !firebaseConfig.projectId){
-  block('<b>まだ準備中です。</b><br>同期の設定（config.js）が入っていません。');
-}else if(!board){
-  block('<b>共有リンクから開いてください。</b><br>送られてきたURL（最後に # から始まる文字があるもの）をそのまま開くと使えます。');
-}else{
-  const app = initializeApp(firebaseConfig);
-  let fs;
-  try{ fs = initializeFirestore(app, {localCache: persistentLocalCache()}); }catch(_){ fs = getFirestore(app); }
-  const col = collection(fs, 'boards', board, 'days');
-  backend = {
-    subscribe(from, to, next, err){
-      return onSnapshot(query(col, where('date','>=',from), where('date','<=',to)), {includeMetadataChanges:true},
-        snap => next(snap.docs.map(d=>d.data()), snap.metadata.fromCache),
-        e => { if(e && e.code === 'permission-denied'){ block('<b>このリンクでは開けません。</b><br>正しい共有リンクを確認してください。'); } err(e); });
-    },
-    async write(date, h, v){
-      try{ await setDoc(doc(col, date), {date, slots:{[h]: v ? v : deleteField()}}, {merge:true}); }
-      catch(e){ if(e && e.code === 'permission-denied') e.denied = true; throw e; }
-    }
-  };
-  status(); render(); subscribe();
 }
 
+// ---- キャンセル ----
+function spanOf(bid, t) { const a = []; for (let x = t; slots[x] && slots[x].kind === 'r' && slots[x].bid === bid; x += SLOT) a.push(x); return a; }
+function cancelForm(bid, t, pre = {}, err = '') {
+  open(`<h3>ご予約のキャンセル</h3>
+    <dl class="summary"><div><dt>日時</dt><dd>${mdw(t)} ${hm(t)}〜</dd></div></dl>
+    <form id="cf">
+      <div class="field"><label for="pn">削除キー（4桁）</label><input id="pn" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required value="${esc(pre.pin || '')}"></div>
+      <div class="field"><label for="p4">電話番号の下4桁</label><input id="p4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required value="${esc(pre.p4 || '')}"></div>
+      ${err ? `<div class="err">${esc(err)}</div>` : ''}
+      <div class="btns"><button type="button" class="btn" id="cx">戻る</button><button class="btn warn" id="cs">キャンセルする</button></div>
+    </form>`);
+  $('cx').onclick = close;
+  $('cf').onsubmit = async e => {
+    e.preventDefault();
+    const pin = normPhone($('pn').value), p4 = normPhone($('p4').value);
+    if (!/^[0-9]{4}$/.test(pin) || !/^[0-9]{4}$/.test(p4)) return cancelForm(bid, t, { pin, p4 }, '4桁の数字で入れてください');
+    if (t <= Date.now() + H) return cancelForm(bid, t, { pin, p4 }, '開始1時間前を過ぎたため、ここではキャンセルできません。お店へ直接ご連絡ください。');
+    $('cs').disabled = true; $('cs').textContent = '送信中…';
+    const b = writeBatch(db);
+    b.update(doc(db, 'bookings', bid), { status: 'cancelled', cancelledAt: serverTimestamp(), pinTry: pin, p4 });
+    for (const x of spanOf(bid, t)) b.delete(doc(db, 'slots', String(x)));
+    try { await b.commit(); }
+    catch (_) { return cancelForm(bid, t, { pin, p4 }, '削除キーか電話番号の下4桁が違います。'); }
+    mine = mine.filter(m => m.bid !== bid); ls.set('my-bookings', mine);
+    notify({ type: 'cancel', bid, t });
+    close(); toast('キャンセルしました'); render();
+  };
+}
+function otherCancel(day = today) {
+  const starts = Object.values(slots).filter(s => s.kind === 'r' && s.t >= day && s.t < day + DAY && s.t > Date.now() && !(slots[s.t - SLOT] && slots[s.t - SLOT].bid === s.bid)).sort((a, b) => a.t - b.t);
+  const days = Array.from({ length: NDAYS }, (_, i) => today + i * DAY);
+  open(`<h3>キャンセルしたい予約の日時を選んでください</h3>
+    <div class="days" style="--n:8;margin-bottom:12px">${days.map(d => `<button class="day ${d === day ? 'on' : ''}" data-cd="${d}"><small>${WDS[wday(d)]}</small><b>${dnum(d)}</b></button>`).join('')}</div>
+    <div class="times" style="margin-bottom:14px">${starts.length ? starts.map(s => `<button class="tm" data-ct="${s.t}" data-cb="${s.bid}">${hm(s.t)}</button>`).join('') : '<div class="empty">この日の予約はありません</div>'}</div>
+    <button class="btn" style="width:100%" id="ox">閉じる</button>`);
+  $('ox').onclick = close;
+  $('box').querySelectorAll('[data-cd]').forEach(b => b.onclick = () => otherCancel(+b.dataset.cd));
+  $('box').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => cancelForm(b.dataset.cb, +b.dataset.ct));
+}
+
+// ---- 操作 ----
+$('courses').onclick = e => { const b = e.target.closest('.course'); if (!b) return; course = COURSES.find(c => c.id === b.dataset.id); render(); };
+$('days').onclick = e => { const b = e.target.closest('.day'); if (!b) return; sel = +b.dataset.d; render(); };
+$('times').onclick = e => { const b = e.target.closest('.tm'); if (!b || b.disabled) return; if (!user) { toast('接続中です。少し待ってからもう一度'); return; } bookForm(+b.dataset.t); };
+$('mine').onclick = e => { const b = e.target.closest('[data-bid]'); if (!b) return; const r = mine.find(m => m.bid === b.dataset.bid); if (r) cancelForm(r.bid, r.t, r); };
+$('otherCancel').onclick = () => otherCancel();
+window.addEventListener('online', () => { online = true; status(); });
+window.addEventListener('offline', () => { online = false; status(); });
+setInterval(() => { renderDays(); renderTimes(); }, 60000);
+
+render(); status();
+watchSlots(today, today + (NDAYS + 1) * DAY, (m, fromCache) => { slots = m; ready = true; if (!fromCache) synced = true; status(); render(); }, () => { synced = false; status(); });
+signIn().then(u => { user = u; }).catch(() => toast('接続できませんでした。電波の良いところで開き直してください'));
 </script>
 </body>
 </html>

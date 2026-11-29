@@ -7,3 +7,7 @@ export const firebaseConfig = {
   messagingSenderId: "126482711152",
   appId: "1:126482711152:web:6d6a18f1d8ea7b06d1aab5"
 };
+// Discord通知用 Google Apps Script のURL（空なら通知しない）
+export const NOTIFY_URL = "";
+// お店の情報（予約ページの下に表示。空欄は表示しない）
+export const SHOP = { name: "ほぐしのたにやん", tel: "", address: "" };
