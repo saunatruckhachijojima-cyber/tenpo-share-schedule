@@ -23,7 +23,7 @@
 .course{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px;text-align:left;padding:10px 14px}
 .course small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .course[aria-pressed=true]{border-color:var(--ta);background:var(--ta-soft)}
-.cnt{font-size:11px;color:var(--rs);font-weight:700}
+.cnt{font-size:15px;color:var(--rs);font-weight:800;line-height:1}
 .day.on .cnt{color:inherit}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .tm{height:56px;border-radius:14px;border:2px solid var(--rs);background:var(--card);color:var(--rs);font-weight:800;font-size:18px}
@@ -64,7 +64,7 @@
 
   <div class="step"><b>3</b><span id="timeTitle">時間を選ぶ</span></div>
   <div class="times" id="times"></div>
-  <p class="note">ご予約は1時間後以降〜1週間先まで受け付けています。</p>
+  <p class="note">ご予約は1時間後以降〜1週間先まで受け付けています。キャンセルは開始1時間前までこのページからできます。</p>
 
   <div class="foot">
     <button class="btn" id="otherCancel">予約をキャンセルしたい（別のスマホで予約した方）</button>
@@ -110,7 +110,7 @@ function renderDays() {
     const d = today + i * DAY, w = wday(d);
     const n = ready ? startsOf(d, course.dur).filter(t => canStart(t, course.dur)).length : 0;
     const cls = ['day', d === sel ? 'on' : '', d === today ? 'today' : '', w === 0 ? 'sun' : '', w === 6 ? 'sat' : ''].join(' ');
-    return `<button class="${cls}" data-d="${d}" aria-pressed="${d === sel}"><small>${i === 0 ? '今日' : WDS[w]}</small><b>${dnum(d)}</b><span class="cnt">${ready ? (n ? '空きあり' : '×') : ''}</span></button>`;
+    return `<button class="${cls}" data-d="${d}" aria-pressed="${d === sel}"><small>${i === 0 ? '今日' : WDS[w]}</small><b>${dnum(d)}</b><span class="cnt">${ready ? (n ? '○' : '×') : ''}</span></button>`;
   }).join('');
 }
 function renderTimes() {
