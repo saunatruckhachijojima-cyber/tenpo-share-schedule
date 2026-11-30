@@ -169,7 +169,7 @@ document.addEventListener('click', e => {
 const m = location.hash.match(/^#([A-Za-z0-9]{16,})$/);
 const key = m ? m[1] : ls.get('admin-key', null);
 function block(h) { $('main').hidden = true; $('blocked').hidden = false; $('blocked').innerHTML = h; }
-if (!key) block('<b>管理用リンクから開いてください。</b>');
+if (!key) block('<b>この画面では、まだ管理画面が登録されていません。</b><p>次のどちらかで開いてください。</p><ol><li>ホーム画面に追加した「予約管理」のアイコンから開く</li><li>Discordの通知から開くときは、リンクを<b>長押し</b>して「ブラウザで開く」（Safari・Chromeで開く）を選ぶ</li></ol><p style="color:var(--mute);font-size:14px">はじめて使うブラウザでは、一度だけ谷口さん専用の管理用リンク（#から始まる文字つき）を開くと、次からは自動で入れます。</p>');
 else registerRole('admins', key).then(ok => {
   if (!ok) { block('<b>このリンクでは開けません。</b>'); return; }
   ls.set('admin-key', key); try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (_) {}
