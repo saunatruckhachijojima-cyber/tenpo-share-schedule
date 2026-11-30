@@ -37,7 +37,8 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
 .step span{font-size:19px;font-weight:900}
 .courses{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .course{border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left;padding:12px 14px;display:grid;gap:2px}
-.course .nm{font-family:"Shippori Mincho B1",serif;font-size:19px;font-weight:800;color:var(--green-ink)}
+.course .nm{font-family:"Shippori Mincho B1",serif;font-size:17px;font-weight:800;color:var(--green-ink);line-height:1.25}
+.course .nm b{display:block;font-size:26px}
 .course .pr{font-size:24px;font-weight:900;line-height:1.2}
 .course .pr small{font-size:13px;font-weight:700}
 .course .lc{font-size:13px;color:var(--brown);font-weight:700}
@@ -182,7 +183,7 @@ const priceOf = (c, resident) => resident ? c.local : c.price;
 
 function renderCourses() {
   $('courses').innerHTML = COURSES.map(c => `<button class="course" data-id="${c.id}" aria-pressed="${c.id === course.id}">
-    <span class="nm">${esc(c.name)}</span><span class="pr">${yen(c.price).replace('円', '<small>円</small>')}</span><span class="lc">島民 ${yen(c.local)}</span></button>`).join('');
+    <span class="nm">${esc(c.name.split(' ')[0])}<b>${c.dur}分</b></span><span class="pr">${yen(c.price).replace('円', '<small>円</small>')}</span><span class="lc">島民 ${yen(c.local)}</span></button>`).join('');
 }
 function renderDays() {
   $('days').innerHTML = Array.from({ length: NDAYS }, (_, i) => {
