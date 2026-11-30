@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, doc, getDoc, setDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { firebaseConfig, NOTIFY_URL, SHOP } from "./config.js?v=202612010125";
+import { firebaseConfig, NOTIFY_URL, SHOP } from "./config.js?v=202612010132";
 
 export { NOTIFY_URL, SHOP };
 export const app = initializeApp(firebaseConfig);
@@ -32,16 +32,16 @@ export const MENUS = [
     text: '八丈富士の下山後や、立ち仕事のあとに。男性施術者がふくらはぎから太ももまでじっくりほぐします。肩・腰のご希望も。ご希望に応じてオイルも使用します。',
     local: true, options: [ { id: 'm30', dur: 30, price: 4400, local: 3300 }, { id: 'm60', dur: 60, price: 6600, local: 5500 } ] },
   { id: 'ashi', name: '足つぼ＆足湯', lead: 'その疲れ、足元から。',
-    text: 'まずは足湯でひと息。温まったらオイルで足裏を力強く押しほぐします。',
+    text: 'まずは足湯でひと息。温まったらオイルで足裏を力強く押しほぐします。', storeOnly: true,
     options: [ { id: 'a40', dur: 40, price: 3000 } ] },
   { id: 'ashitaba', name: '明日葉蒸し', lead: '八丈島の明日葉をたっぷり加えた、特別なよもぎ蒸し。',
-    text: '立ちのぼる草の香りに包まれて、温かな蒸気の中でゆっくり過ごす40分。', highlight: true,
+    text: '立ちのぼる草の香りに包まれて、温かな蒸気の中でゆっくり過ごす40分。', highlight: true, storeOnly: true,
     options: [ { id: 's40', dur: 40, price: 4400 } ] },
 ];
 // 予約で使う一覧（block＝押さえる枠の長さ。30分単位に切り上げ）
 export const COURSES = MENUS.flatMap(m => m.options.map(o => ({
   id: o.id, menu: m.id, name: `${m.name} ${o.dur}分`, dur: o.dur, block: Math.ceil(o.dur / 30) * 30,
-  price: o.price, local: o.local ?? o.price, hasLocal: !!m.local })));
+  price: o.price, local: o.local ?? o.price, hasLocal: !!m.local, storeOnly: !!m.storeOnly })));
 export const yen = n => Number(n).toLocaleString('ja-JP') + '円';
 
 // ---- 匿名ログイン（お客様にはログイン操作なし） ----

@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1f3a2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612010126">
+<link rel="stylesheet" href="style.css?v=202612010132">
 <style>
 /* VOICE: チラシと同じ、島の小さなお店の落ち着いた案内。迷わせない、押しやすい
    IDEA: チラシの続き — 生成りの紙、深緑の帯、明朝の見出し、メニュー表がそのままボタンになる
@@ -157,7 +157,7 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { db, SLOT, MIN, H, DAY, OPEN, BOOK_CLOSE, BUFFER, MENUS, COURSES, SHOP, yen, dayStart, hm, mdw, dnum, wday, signIn, watchSlots, notify, ls, esc, randomPin, normPhone } from './common.js?v=202612010125';
+import { db, SLOT, MIN, H, DAY, OPEN, BOOK_CLOSE, BUFFER, MENUS, COURSES, SHOP, yen, dayStart, hm, mdw, dnum, wday, signIn, watchSlots, notify, ls, esc, randomPin, normPhone } from './common.js?v=202612010132';
 import { doc, collection, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
@@ -178,7 +178,7 @@ $('owner').textContent = SHOP && SHOP.owner ? '代表 ' + SHOP.owner : '';
 function renderMenus() {
   $('menus').innerHTML = MENUS.map(m => `<article class="pm${m.highlight ? ' ashitaba' : ''}">
     <div class="row1"><h4>${esc(m.name)}</h4>${m.options.length === 1 ? `<span class="p"><small>${m.options[0].dur}分</small>${yen(m.options[0].price)}</span>` : ''}</div>
-    <p class="lead">${esc(m.lead)}</p><p class="t">${esc(m.text)}</p>
+    <p class="lead">${esc(m.lead)}</p><p class="t">${esc(m.text)}</p>${m.storeOnly ? '<p class="small"><b>来店のみ</b>のメニューです（出張はできません）。</p>' : ''}
     <div class="opts">${m.options.map(o => { const c = COURSES.find(x => x.id === o.id); return `<button class="opt${m.options.length === 1 ? ' one' : ''}" data-id="${c.id}" aria-pressed="${!!course && c.id === course.id}">
       <span class="d">${c.dur}分</span><span class="pr">${yen(c.price)}</span>${c.hasLocal ? `<span class="lc">島民 ${yen(c.local)}</span>` : ''}<span class="go">WEBで予約</span></button>`; }).join('')}</div>
   </article>`).join('');
@@ -244,13 +244,14 @@ $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && $('sh
 
 // ---- 予約フォーム ----
 function bookForm(t, f = {}, err = '') {
-  const resident = course.hasLocal ? (f.resident ?? pref.resident) : false, place = f.place ?? pref.place;
+  const resident = course.hasLocal ? (f.resident ?? pref.resident) : false, place = course.storeOnly ? 'store' : (f.place ?? pref.place);
   open(`<h3>ご予約内容</h3>
     <dl class="summary"><div><dt>メニュー</dt><dd>${esc(course.name)}</dd></div><div><dt>日時</dt><dd>${mdw(t)}<br>${hm(t)}〜${hm(t + course.dur * MIN)}</dd></div><div class="total"><dt>料金</dt><dd id="pr">${yen(priceOf(course, resident))}</dd></div></dl>
     <form id="bf">
       <div class="field" ${course.hasLocal ? '' : 'hidden'}><span class="lbl">料金区分</span><div class="toggle" id="tgR"><button type="button" data-v="0" aria-pressed="${!resident}">通常</button><button type="button" data-v="1" aria-pressed="${resident}">島民<small>島内にお住まいの方</small></button></div>
         <p class="hint" id="rHint" ${resident ? '' : 'hidden'}>当日、免許証をご提示ください。</p></div>
-      <div class="field"><span class="lbl">場所</span><div class="toggle" id="tgP"><button type="button" data-v="store" aria-pressed="${place === 'store'}">来店</button><button type="button" data-v="visit" aria-pressed="${place === 'visit'}">出張<small>ご自宅・お宿（無料）</small></button></div></div>
+      ${course.storeOnly ? '<div class="field"><span class="lbl">場所</span><p class="hint" style="margin:0">来店のみのメニューです</p></div>' : ''}
+      <div class="field" ${course.storeOnly ? 'hidden' : ''}><span class="lbl">場所</span><div class="toggle" id="tgP"><button type="button" data-v="store" aria-pressed="${place === 'store'}">来店</button><button type="button" data-v="visit" aria-pressed="${place === 'visit'}">出張<small>ご自宅・お宿（無料）</small></button></div></div>
       <div class="field" id="addrF" ${place === 'visit' ? '' : 'hidden'}><label for="ad">出張先（お宿の名前、または住所）</label><input id="ad" maxlength="100" value="${esc(f.addr || '')}" placeholder="例：〇〇ホテル 203号室"></div>
       <div class="field"><label for="nm">お名前</label><input id="nm" autocomplete="name" maxlength="40" value="${esc(f.name || '')}" placeholder="例：八丈 太郎"></div>
       <div class="field"><label for="ph">電話番号</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" value="${esc(f.phone || '')}" placeholder="例：09012345678"><small>ハイフンなしでも大丈夫です</small></div>
@@ -270,7 +271,8 @@ async function submit(t, f) {
   if (!/^0[0-9]{9,10}$/.test(f.phone)) return bookForm(t, f, '電話番号を確認してください（0から始まる10〜11桁）');
   if (!canStart(t, course)) { close(); toast('その時間は埋まってしまいました。別の時間をお選びください'); render(); return; }
   $('bs').disabled = true; $('bs').textContent = '送信中…';
-  pref = { resident: course.hasLocal ? f.resident : pref.resident, place: f.place }; ls.set('book-pref', pref);
+  pref = { resident: course.hasLocal ? f.resident : pref.resident, place: course.storeOnly ? pref.place : f.place }; ls.set('book-pref', pref);
+  if (course.storeOnly) f.place = 'store';
   const c = course, pin = randomPin(), price = priceOf(c, f.resident);
   const label = `${c.name}${c.hasLocal ? (f.resident ? '・島民' : '・通常') : ''}・${f.place === 'visit' ? '出張' : '来店'}`;
   const ref = doc(collection(db, 'bookings'));

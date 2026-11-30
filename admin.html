@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="予約管理">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612010126">
+<link rel="stylesheet" href="style.css?v=202612010132">
 <style>
 .list{display:grid;gap:8px;margin-bottom:18px}
 .bk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-left:6px solid var(--rs)}
@@ -58,7 +58,7 @@
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" id="box"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
-import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, yen, dayStart, hm, mdw, dnum, wday, registerRole, watchSlots, notify, esc, randomPin, normPhone, ls } from './common.js?v=202612010125';
+import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, yen, dayStart, hm, mdw, dnum, wday, registerRole, watchSlots, notify, esc, randomPin, normPhone, ls } from './common.js?v=202612010132';
 import { doc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
@@ -140,7 +140,7 @@ function telForm(t, err = '') {
   $('tf').onsubmit = async e => {
     e.preventDefault();
     const c = COURSES.find(x => x.id === $('tc').value), name = $('tn').value.trim(), phone = normPhone($('tp').value);
-    const resident = c.hasLocal && $('tr').value === '1', place = $('tpl').value, addr = place === 'visit' ? $('ta').value.trim() : '', price = resident ? c.local : c.price;
+    const resident = c.hasLocal && $('tr').value === '1', place = c.storeOnly ? 'store' : $('tpl').value, addr = place === 'visit' ? $('ta').value.trim() : '', price = resident ? c.local : c.price;
     const label = `${c.name}${c.hasLocal ? (resident ? '・島民' : '・通常') : ''}・${place === 'visit' ? '出張' : '来店'}`;
     if (!/^0[0-9]{9,10}$/.test(phone)) return telForm(t, '電話番号を確認してください');
     for (let x = t; x < t + c.dur * MIN; x += SLOT) if (slots[x]) return telForm(t, 'その時間は埋まっています');
@@ -172,7 +172,8 @@ function block(h) { $('main').hidden = true; $('blocked').hidden = false; $('blo
 if (!key) block('<b>管理用リンクから開いてください。</b>');
 else registerRole('admins', key).then(ok => {
   if (!ok) { block('<b>このリンクでは開けません。</b>'); return; }
-  ls.set('admin-key', key); $('main').hidden = false; status('warn', '同期中…'); subscribe(); render();
+  ls.set('admin-key', key); try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (_) {}
+  $('main').hidden = false; status('warn', '同期中…'); subscribe(); render();
 }).catch(() => block('<b>接続できませんでした。</b>'));
 </script>
 </body>
