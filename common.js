@@ -15,6 +15,7 @@ export const auth = getAuth(app);
 export const MIN = 60000, SLOT = 30 * MIN, H = 60 * MIN, DAY = 24 * H, JST = 9 * H;
 export const OPEN = 8, CLOSE = 23;      // 間借り表・管理画面の表示範囲
 export const BOOK_CLOSE = 22;              // WEB予約は22:00までに終わる枠だけ（チラシの営業時間）
+export const BUFFER = 60;                  // WEB予約の前後に空ける時間（分）。移動・延長のため
 export const WD = '日月火水木金土';
 export const dayStart = t => t - ((t + JST) % DAY);
 const jd = t => new Date(t + JST);
