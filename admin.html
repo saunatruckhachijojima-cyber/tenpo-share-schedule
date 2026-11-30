@@ -58,7 +58,7 @@
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" id="box"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
-import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, dayStart, hm, mdw, dnum, wday, registerRole, watchSlots, notify, esc, randomPin, normPhone, ls } from './common.js';
+import { db, auth, SLOT, MIN, H, DAY, OPEN, CLOSE, COURSES, yen, dayStart, hm, mdw, dnum, wday, registerRole, watchSlots, notify, esc, randomPin, normPhone, ls } from './common.js';
 import { doc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
@@ -81,7 +81,7 @@ function render() {
   $('viewList').innerHTML = list.length ? `<div class="list">${list.map(([id, b]) => `
     <div class="card bk ${b.src}">
       <div class="tt">${hm(b.t)}<small>〜${hm(b.t + b.dur * MIN)}</small></div>
-      <div><div class="who">${esc(b.name)} 様</div><div class="sub">${esc(b.course)}・${b.src === 'tel' ? '電話予約' : 'WEB予約'}・キー${esc(b.pin)}</div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>
+      <div><div class="who">${esc(b.name)} 様</div><div class="sub">${esc(b.course)}${b.price ? '・' + yen(b.price) : ''}</div>${b.place === 'visit' ? `<div class="sub" style="color:var(--ta-ink);font-weight:700">出張先：${esc(b.addr || '')}</div>` : ''}<div class="sub">${b.src === 'tel' ? '電話予約' : 'WEB予約'}・キー${esc(b.pin)}</div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>
       <button class="mini" data-cancel="${id}">取消</button>
     </div>`).join('')}</div>` : `<div class="card empty" style="text-align:center;color:var(--mute)">この日の予約はありません</div>`;
   const rows = [];
@@ -128,6 +128,9 @@ function telForm(t, err = '') {
   open(`<h3>電話予約を入れる（${mdw(t)} ${hm(t)}〜）</h3>
     <form id="tf">
       <div class="field"><label for="tc">コース</label><select id="tc">${COURSES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label for="tr">料金区分</label><select id="tr"><option value="0">通常</option><option value="1">島民</option></select></div>
+      <div class="field"><label for="tpl">場所</label><select id="tpl"><option value="store">来店</option><option value="visit">出張</option></select></div>
+      <div class="field"><label for="ta">出張先（出張のときだけ）</label><input id="ta" maxlength="100"></div>
       <div class="field"><label for="tn">お名前</label><input id="tn" maxlength="40" required></div>
       <div class="field"><label for="tp">電話番号</label><input id="tp" type="tel" inputmode="numeric" required></div>
       ${err ? `<p class="note" style="color:#c23b30;font-weight:700">${esc(err)}</p>` : ''}
@@ -137,11 +140,13 @@ function telForm(t, err = '') {
   $('tf').onsubmit = async e => {
     e.preventDefault();
     const c = COURSES.find(x => x.id === $('tc').value), name = $('tn').value.trim(), phone = normPhone($('tp').value);
+    const resident = $('tr').value === '1', place = $('tpl').value, addr = place === 'visit' ? $('ta').value.trim() : '', price = resident ? c.local : c.price;
+    const label = `${c.name}・${resident ? '島民' : '通常'}・${place === 'visit' ? '出張' : '来店'}`;
     if (!/^0[0-9]{9,10}$/.test(phone)) return telForm(t, '電話番号を確認してください');
     for (let x = t; x < t + c.dur * MIN; x += SLOT) if (slots[x]) return telForm(t, 'その時間は埋まっています');
     if (t + c.dur * MIN > dayStart(t) + CLOSE * H) return telForm(t, '23時を超えます');
     const ref = doc(collection(db, 'bookings')), pin = randomPin(), wb = writeBatch(db);
-    wb.set(ref, { t, dur: c.dur, course: c.name, name, phone, pin, uid: auth.currentUser.uid, status: 'active', createdAt: serverTimestamp(), src: 'tel' });
+    wb.set(ref, { t, dur: c.dur, course: label, price, resident, place, addr, name, phone, pin, uid: auth.currentUser.uid, status: 'active', createdAt: serverTimestamp(), src: 'tel' });
     for (let x = t; x < t + c.dur * MIN; x += SLOT) wb.set(doc(db, 'slots', String(x)), { t: x, kind: 'r', bid: ref.id });
     try { await wb.commit(); close(); toast(`電話予約を入れました（削除キー ${pin}）`); } catch (_) { telForm(t, '保存できませんでした'); }
   };

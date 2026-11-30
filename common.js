@@ -13,7 +13,8 @@ export const auth = getAuth(app);
 
 // ---- 時間（端末の時計設定に関係なく日本時間で計算） ----
 export const MIN = 60000, SLOT = 30 * MIN, H = 60 * MIN, DAY = 24 * H, JST = 9 * H;
-export const OPEN = 8, CLOSE = 23;
+export const OPEN = 8, CLOSE = 23;      // 間借り表・管理画面の表示範囲
+export const BOOK_CLOSE = 22;              // WEB予約は22:00までに終わる枠だけ（チラシの営業時間）
 export const WD = '日月火水木金土';
 export const dayStart = t => t - ((t + JST) % DAY);
 const jd = t => new Date(t + JST);
@@ -24,11 +25,17 @@ export const dnum = t => jd(t).getUTCDate();
 export const wday = t => jd(t).getUTCDay();
 export const hourOf = t => jd(t).getUTCHours();
 
-// コース（あとで増やせます。dur は分、30分単位）
+// WEB予約できるコース（チラシと同じ料金。dur は分、30分単位）
 export const COURSES = [
-  { id: 'c30', name: 'ほぐし 30分コース', dur: 30 },
-  { id: 'c60', name: 'ほぐし 60分コース', dur: 60 },
+  { id: 'm30', name: 'もみほぐし 30分', dur: 30, price: 4400, local: 3300 },
+  { id: 'm60', name: 'もみほぐし 60分', dur: 60, price: 6600, local: 5500 },
 ];
+// お電話でのみ受け付けるメニュー（予約ページで案内だけ表示）
+export const PHONE_MENUS = [
+  { name: '足つぼ＆足湯', dur: 40, price: 3000, lead: 'その疲れ、足元から。', text: 'まずは足湯でひと息。温まったらオイルで足裏を力強く押しほぐします。' },
+  { name: '明日葉蒸し', dur: 40, price: 4400, lead: '八丈島の明日葉をたっぷり加えた、特別なよもぎ蒸し。', text: '立ちのぼる草の香りに包まれて、温かな蒸気の中でゆっくり過ごす40分。' },
+];
+export const yen = n => Number(n).toLocaleString('ja-JP') + '円';
 
 // ---- 匿名ログイン（お客様にはログイン操作なし） ----
 export function signIn() {
