@@ -34,14 +34,14 @@
     </div>
     <div class="sum" id="sum"></div>
     <ol class="slots" id="slots"></ol>
-    <p class="note">お客さんが入ったら、その時間の自分のお店を押すだけ。取り消すときは「空き」を押します。緑の「お客様予約」はネット予約で入った枠です（ここでは変更できません）。</p>
+    <p class="note">お客さんが入ったら、その時間の自分のお店を押すだけ。取り消すときは「空き」を押します。緑の「お客様予約」はネット予約で入った枠です（ここでは変更できません）。延長や準備のため、ほぐしのたにやんの予定の前後1時間はBEANSを入れられません。</p>
   </div>
   <div class="block" id="blocked" hidden></div>
 </div>
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true"><p id="sq"></p><div class="btns" id="sbtns"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
-import { db, SLOT, H, DAY, OPEN, CLOSE, dayStart, hm, mdw, dnum, wday, hourOf, registerRole, watchSlots, ls, esc } from './common.js';
+import { db, SLOT, H, DAY, OPEN, CLOSE, BUFFER, dayStart, hm, mdw, dnum, wday, hourOf, registerRole, watchSlots, ls, esc } from './common.js';
 import { doc, writeBatch, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const WHO = { t: 'ほぐしのたにやん', b: 'BEANS' };
@@ -57,6 +57,14 @@ let me = ls.get('share-me2', null) || (() => { try { return localStorage.getItem
 const busy = new Set();
 
 const hourT = (day, h) => day + h * H;
+// この1時間の前後1時間（BUFFER）に、ほぐしのたにやんの予定（お客様予約・たにやん使用）があるか
+function nearHogushi(t0) {
+  for (let x = t0 - BUFFER * 60000; x < t0 + H + BUFFER * 60000; x += SLOT) {
+    if (x === t0 || x === t0 + SLOT) continue;
+    const v = slots[x]; if (v && (v.kind === 'r' || v.kind === 't')) return true;
+  }
+  return false;
+}
 function rowState(t0) {
   const a = slots[t0], b = slots[t0 + SLOT];
   const r = [a, b].filter(x => x && x.kind === 'r');
@@ -92,8 +100,9 @@ function renderSlots() {
       const sub = s.rHalf ? `${hm(s.rHalf)}〜の30分` : '1時間';
       return `<li class="row r${nowCls}">${time}<div class="lock">お客様予約（たにやん）<small>${sub}</small></div></li>`;
     }
-    const btn = (w, label) => `<button class="pick ${w || 'e'}" data-t="${t0}" data-w="${w}" aria-pressed="${(s.k || '') === w}" ${off ? 'disabled' : ''}>${label}</button>`;
-    return `<li class="row ${s.k || ''}${nowCls}">${time}<div class="seg">${btn('', '空き')}${btn('t', 'ほぐしの<br>たにやん')}${btn('b', 'BEANS')}</div></li>`;
+    const beansLock = s.k !== 'b' && nearHogushi(t0);
+    const btn = (w, label) => `<button class="pick ${w || 'e'}" data-t="${t0}" data-w="${w}" aria-pressed="${(s.k || '') === w}" ${off || (w === 'b' && beansLock) ? 'disabled' : ''}>${label}</button>`;
+    return `<li class="row ${s.k || ''}${nowCls}">${time}<div class="seg">${btn('', '空き')}${btn('t', 'ほぐしの<br>たにやん')}${btn('b', beansLock ? 'BEANS<br><small>前後1時間は不可</small>' : 'BEANS')}</div></li>`;
   }).join('');
   $('sum').innerHTML = `<span><i style="background:var(--ta)"></i>たにやん ${nt}時間</span><span><i style="background:var(--rs)"></i>お客様予約 ${nr}</span><span><i style="background:var(--be)"></i>BEANS ${nb}時間</span>`;
 }
@@ -157,6 +166,7 @@ $('slots').addEventListener('click', e => {
   const b = e.target.closest('.pick'); if (!b || b.disabled) return;
   const t0 = +b.dataset.t, target = b.dataset.w || null, cur = rowState(t0).k;
   if (target === cur) return;
+  if (target === 'b' && nearHogushi(t0)) { toast('ほぐしのたにやんの予定の前後1時間は、BEANSは使えません'); return; }
   const mine = me || target || cur;
   if (cur && cur !== mine) {
     const msg = target ? `${hm(t0)}〜は「${WHO[cur]}」が入っています。「${WHO[target]}」に変更しますか？` : `${hm(t0)}〜の「${WHO[cur]}」の予定を取り消して空きにしますか？`;

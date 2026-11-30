@@ -46,7 +46,9 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
 .how{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .how.web{background:var(--green);color:#f8f1e4}
 .how.tel{background:var(--brown);color:#fff}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.opt.one{grid-template-columns:auto auto auto;justify-content:center;align-items:baseline;gap:4px 12px}
+.opt.one .go{grid-column:1/-1;justify-self:center}
 .opt{border-radius:14px;border:2px solid var(--green);background:var(--card);padding:10px 8px;display:grid;justify-items:center;gap:1px;color:var(--ink)}
 .opt .d{font-family:"Shippori Mincho B1",serif;font-size:22px;font-weight:800;color:var(--green-ink);line-height:1.1}
 .opt .pr{font-size:21px;font-weight:900;line-height:1.2}
@@ -126,16 +128,8 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
   </div>
 
   <div class="step"><b>1</b><span>メニューを選ぶ</span></div>
-  <div class="menus">
-    <article class="pm">
-      <div class="row1"><h4>もみほぐし</h4><span class="how web">このページで予約OK</span></div>
-      <p class="lead">島を歩いた脚に、しっかり手圧。</p>
-      <p class="t">八丈富士の下山後や、立ち仕事のあとに。男性施術者がふくらはぎから太ももまでじっくりほぐします。肩・腰のご希望も。ご希望に応じてオイルも使用します。</p>
-      <div class="opts" id="courses"></div>
-      <p class="small">島内にお住まいの方は<b>島民料金（1,100円引き）</b>。当日、<b>免許証</b>をご提示ください。</p>
-    </article>
-    <div id="phoneMenus" class="menus"></div>
-  </div>
+  <div class="menus" id="menus"></div>
+  <p class="small" style="margin:10px 2px 0">島内にお住まいの方は、もみほぐしが<b>島民料金（1,100円引き）</b>になります。当日、<b>免許証</b>をご提示ください。</p>
 
   <section id="bookSec" hidden>
     <div class="chosen"><div>選んだメニュー<br><b id="chosenName"></b></div><button id="change">変更</button></div>
@@ -143,7 +137,7 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
     <nav class="week nonav"><div class="days" id="days" style="--n:8"></div></nav>
     <div class="step"><b>3</b><span id="timeTitle">時間を選ぶ</span></div>
     <div class="times" id="times"></div>
-    <p class="note">ご予約は開始1時間前まで、1週間先まで受け付けています。移動と準備のため、ほかの予約の前後1時間は選べません。キャンセルは開始1時間前までこのページからできます。</p>
+    <p class="note">ご予約は開始1時間前まで、1週間先まで受け付けています。移動と準備のため、ほかの予約の前後1時間は選べません。ご希望の時間が選べないときは、お電話でご相談ください。キャンセルは開始1時間前までこのページからできます。</p>
   </section>
 
   <div class="foot">
@@ -163,7 +157,7 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;font
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { db, SLOT, MIN, H, DAY, OPEN, BOOK_CLOSE, BUFFER, COURSES, PHONE_MENUS, SHOP, yen, dayStart, hm, mdw, dnum, wday, signIn, watchSlots, notify, ls, esc, randomPin, normPhone } from './common.js';
+import { db, SLOT, MIN, H, DAY, OPEN, BOOK_CLOSE, BUFFER, MENUS, COURSES, SHOP, yen, dayStart, hm, mdw, dnum, wday, signIn, watchSlots, notify, ls, esc, randomPin, normPhone } from './common.js';
 import { doc, collection, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
@@ -181,32 +175,32 @@ let pref = ls.get('book-pref', { resident: false, place: 'store' });
 
 $('bandTel').textContent = TEL; $('bandTel').href = telHref;
 $('owner').textContent = SHOP && SHOP.owner ? '代表 ' + SHOP.owner : '';
-$('phoneMenus').innerHTML = PHONE_MENUS.map((m, i) => `<article class="pm${i === PHONE_MENUS.length - 1 ? ' ashitaba' : ''}">
-  <div class="row1"><h4>${esc(m.name)}</h4><span class="p"><small>${m.dur}分</small>${yen(m.price)}</span></div>
-  <p class="lead">${esc(m.lead)}</p><p class="t">${esc(m.text)}</p>
-  ${TEL ? `<a class="callbtn" href="${telHref}">${PHONE_SVG}電話で予約する</a>` : ''}</article>`).join('');
+function renderMenus() {
+  $('menus').innerHTML = MENUS.map(m => `<article class="pm${m.highlight ? ' ashitaba' : ''}">
+    <div class="row1"><h4>${esc(m.name)}</h4>${m.options.length === 1 ? `<span class="p"><small>${m.options[0].dur}分</small>${yen(m.options[0].price)}</span>` : ''}</div>
+    <p class="lead">${esc(m.lead)}</p><p class="t">${esc(m.text)}</p>
+    <div class="opts">${m.options.map(o => { const c = COURSES.find(x => x.id === o.id); return `<button class="opt${m.options.length === 1 ? ' one' : ''}" data-id="${c.id}" aria-pressed="${!!course && c.id === course.id}">
+      <span class="d">${c.dur}分</span><span class="pr">${yen(c.price)}</span>${c.hasLocal ? `<span class="lc">島民 ${yen(c.local)}</span>` : ''}<span class="go">WEBで予約</span></button>`; }).join('')}</div>
+  </article>`).join('');
+}
 
 // 前後1時間（BUFFER）も含めて空いているか
-function canStart(t, dur) {
+function canStart(t, c) {
   const now = Date.now();
   if (t < now + H || t >= now + NDAYS * DAY) return false;
   const day = dayStart(t);
-  if (t < day + OPEN * H || t + dur * MIN > day + BOOK_CLOSE * H) return false;
-  for (let x = t - BUFFER * MIN; x < t + (dur + BUFFER) * MIN; x += SLOT) if (slots[x]) return false;
+  if (t < day + OPEN * H || t + c.dur * MIN > day + BOOK_CLOSE * H) return false;
+  for (let x = t - BUFFER * MIN; x < t + (c.block + BUFFER) * MIN; x += SLOT) if (slots[x]) return false;
   return true;
 }
-function startsOf(day, dur) { const a = []; for (let t = day + OPEN * H; t + dur * MIN <= day + BOOK_CLOSE * H; t += SLOT) a.push(t); return a; }
+function startsOf(day, c) { const a = []; for (let t = day + OPEN * H; t + c.dur * MIN <= day + BOOK_CLOSE * H; t += SLOT) a.push(t); return a; }
 const priceOf = (c, resident) => resident ? c.local : c.price;
 
-function renderCourses() {
-  $('courses').innerHTML = COURSES.map(c => `<button class="opt" data-id="${c.id}" aria-pressed="${!!course && c.id === course.id}">
-    <span class="d">${c.dur}分</span><span class="pr">${yen(c.price)}</span><span class="lc">島民 ${yen(c.local)}</span><span class="go">WEBで予約</span></button>`).join('');
-}
 function renderDays() {
   if (!course) return;
   $('days').innerHTML = Array.from({ length: NDAYS }, (_, i) => {
     const d = today + i * DAY, w = wday(d);
-    const n = ready ? startsOf(d, course.dur).filter(t => canStart(t, course.dur)).length : 0;
+    const n = ready ? startsOf(d, course).filter(t => canStart(t, course)).length : 0;
     const cls = ['day', d === sel ? 'on' : '', d === today ? 'today' : '', w === 0 ? 'sun' : '', w === 6 ? 'sat' : ''].join(' ');
     return `<button class="${cls}" data-d="${d}" aria-pressed="${d === sel}"><small>${i === 0 ? '今日' : WDS[w]}</small><b>${dnum(d)}</b><span class="cnt">${ready ? (n ? '○' : '×') : ''}</span></button>`;
   }).join('');
@@ -215,9 +209,9 @@ function renderTimes() {
   if (!course) return;
   $('timeTitle').textContent = `時間を選ぶ（${mdw(sel)}）`;
   if (!ready) { $('times').innerHTML = `<div class="empty">読み込み中…</div>`; return; }
-  const list = startsOf(sel, course.dur).filter(t => t >= Date.now());
-  if (!list.some(t => canStart(t, course.dur))) { $('times').innerHTML = `<div class="empty">この日は空きがありません。別の日をお選びいただくか、お電話でご相談ください。</div>`; return; }
-  $('times').innerHTML = list.map(t => canStart(t, course.dur)
+  const list = startsOf(sel, course).filter(t => t >= Date.now());
+  if (!list.some(t => canStart(t, course))) { $('times').innerHTML = `<div class="empty">この日は空きがありません。別の日をお選びいただくか、お電話でご相談ください。</div>`; return; }
+  $('times').innerHTML = list.map(t => canStart(t, course)
     ? `<button class="tm" data-t="${t}">${hm(t)}</button>`
     : `<button class="tm" disabled>${hm(t)} ×</button>`).join('');
 }
@@ -230,9 +224,9 @@ function renderMine() {
   $('mine').innerHTML = live.map(b => `<div class="card"><div><b>${mdw(b.t)} ${hm(b.t)}〜</b><br><small>${esc(b.course)}${b.price ? '　' + yen(b.price) : ''}<br>削除キー ${esc(b.pin)}</small></div><button class="btn warn" data-bid="${b.bid}">キャンセル</button></div>`).join('');
 }
 function render() {
-  renderCourses();
+  renderMenus();
   $('bookSec').hidden = !course;
-  if (course) $('chosenName').textContent = `もみほぐし ${course.dur}分（${yen(course.price)}／島民 ${yen(course.local)}）`;
+  if (course) $('chosenName').textContent = `${course.name}（${yen(course.price)}${course.hasLocal ? '／島民 ' + yen(course.local) : ''}）`;
   renderDays(); renderTimes(); renderMine();
 }
 
@@ -250,11 +244,11 @@ $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && $('sh
 
 // ---- 予約フォーム ----
 function bookForm(t, f = {}, err = '') {
-  const resident = f.resident ?? pref.resident, place = f.place ?? pref.place;
+  const resident = course.hasLocal ? (f.resident ?? pref.resident) : false, place = f.place ?? pref.place;
   open(`<h3>ご予約内容</h3>
     <dl class="summary"><div><dt>メニュー</dt><dd>${esc(course.name)}</dd></div><div><dt>日時</dt><dd>${mdw(t)}<br>${hm(t)}〜${hm(t + course.dur * MIN)}</dd></div><div class="total"><dt>料金</dt><dd id="pr">${yen(priceOf(course, resident))}</dd></div></dl>
     <form id="bf">
-      <div class="field"><span class="lbl">料金区分</span><div class="toggle" id="tgR"><button type="button" data-v="0" aria-pressed="${!resident}">通常</button><button type="button" data-v="1" aria-pressed="${resident}">島民<small>島内にお住まいの方</small></button></div>
+      <div class="field" ${course.hasLocal ? '' : 'hidden'}><span class="lbl">料金区分</span><div class="toggle" id="tgR"><button type="button" data-v="0" aria-pressed="${!resident}">通常</button><button type="button" data-v="1" aria-pressed="${resident}">島民<small>島内にお住まいの方</small></button></div>
         <p class="hint" id="rHint" ${resident ? '' : 'hidden'}>当日、免許証をご提示ください。</p></div>
       <div class="field"><span class="lbl">場所</span><div class="toggle" id="tgP"><button type="button" data-v="store" aria-pressed="${place === 'store'}">来店</button><button type="button" data-v="visit" aria-pressed="${place === 'visit'}">出張<small>ご自宅・お宿（無料）</small></button></div></div>
       <div class="field" id="addrF" ${place === 'visit' ? '' : 'hidden'}><label for="ad">出張先（お宿の名前、または住所）</label><input id="ad" maxlength="100" value="${esc(f.addr || '')}" placeholder="例：〇〇ホテル 203号室"></div>
@@ -274,16 +268,16 @@ async function submit(t, f) {
   if (f.place === 'visit' && !f.addr) return bookForm(t, f, '出張先を入れてください');
   if (!f.name) return bookForm(t, f, 'お名前を入れてください');
   if (!/^0[0-9]{9,10}$/.test(f.phone)) return bookForm(t, f, '電話番号を確認してください（0から始まる10〜11桁）');
-  if (!canStart(t, course.dur)) { close(); toast('その時間は埋まってしまいました。別の時間をお選びください'); render(); return; }
+  if (!canStart(t, course)) { close(); toast('その時間は埋まってしまいました。別の時間をお選びください'); render(); return; }
   $('bs').disabled = true; $('bs').textContent = '送信中…';
-  pref = { resident: f.resident, place: f.place }; ls.set('book-pref', pref);
+  pref = { resident: course.hasLocal ? f.resident : pref.resident, place: f.place }; ls.set('book-pref', pref);
   const c = course, pin = randomPin(), price = priceOf(c, f.resident);
-  const label = `${c.name}・${f.resident ? '島民' : '通常'}・${f.place === 'visit' ? '出張' : '来店'}`;
+  const label = `${c.name}${c.hasLocal ? (f.resident ? '・島民' : '・通常') : ''}・${f.place === 'visit' ? '出張' : '来店'}`;
   const ref = doc(collection(db, 'bookings'));
   const b = writeBatch(db);
   b.set(ref, { t, dur: c.dur, course: label, price, resident: f.resident, place: f.place, addr: f.place === 'visit' ? f.addr : '',
     name: f.name, phone: f.phone, pin, uid: user.uid, status: 'active', createdAt: serverTimestamp(), src: 'web' });
-  for (let x = t; x < t + c.dur * MIN; x += SLOT) b.set(doc(db, 'slots', String(x)), { t: x, kind: 'r', bid: ref.id });
+  for (let x = t; x < t + c.block * MIN; x += SLOT) b.set(doc(db, 'slots', String(x)), { t: x, kind: 'r', bid: ref.id });
   try { await b.commit(); }
   catch (e) { close(); toast('その時間は埋まってしまったか、受付時間外です。別の時間をお選びください'); render(); return; }
   mine.push({ bid: ref.id, t, dur: c.dur, course: label, price, pin, p4: f.phone.slice(-4) }); ls.set('my-bookings', mine);
@@ -341,12 +335,12 @@ function otherCancel(day = today) {
 }
 
 // ---- 操作 ----
-$('courses').onclick = e => {
+$('menus').onclick = e => {
   const b = e.target.closest('.opt'); if (!b) return;
   course = COURSES.find(c => c.id === b.dataset.id); render();
   $('bookSec').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 };
-$('change').onclick = () => { course = null; render(); document.querySelector('.menus').scrollIntoView({ block: 'start' }); };
+$('change').onclick = () => { course = null; render(); $('menus').scrollIntoView({ block: 'start' }); };
 $('days').onclick = e => { const b = e.target.closest('.day'); if (!b) return; sel = +b.dataset.d; render(); };
 $('times').onclick = e => { const b = e.target.closest('.tm'); if (!b || b.disabled) return; if (!user) { toast('接続中です。少し待ってからもう一度'); return; } bookForm(+b.dataset.t); };
 $('mine').onclick = e => { const b = e.target.closest('[data-bid]'); if (!b) return; const r = mine.find(m => m.bid === b.dataset.bid); if (r) cancelForm(r.bid, r.t, r); };

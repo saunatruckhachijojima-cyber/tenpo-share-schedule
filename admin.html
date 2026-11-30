@@ -140,8 +140,8 @@ function telForm(t, err = '') {
   $('tf').onsubmit = async e => {
     e.preventDefault();
     const c = COURSES.find(x => x.id === $('tc').value), name = $('tn').value.trim(), phone = normPhone($('tp').value);
-    const resident = $('tr').value === '1', place = $('tpl').value, addr = place === 'visit' ? $('ta').value.trim() : '', price = resident ? c.local : c.price;
-    const label = `${c.name}・${resident ? '島民' : '通常'}・${place === 'visit' ? '出張' : '来店'}`;
+    const resident = c.hasLocal && $('tr').value === '1', place = $('tpl').value, addr = place === 'visit' ? $('ta').value.trim() : '', price = resident ? c.local : c.price;
+    const label = `${c.name}${c.hasLocal ? (resident ? '・島民' : '・通常') : ''}・${place === 'visit' ? '出張' : '来店'}`;
     if (!/^0[0-9]{9,10}$/.test(phone)) return telForm(t, '電話番号を確認してください');
     for (let x = t; x < t + c.dur * MIN; x += SLOT) if (slots[x]) return telForm(t, 'その時間は埋まっています');
     if (t + c.dur * MIN > dayStart(t) + CLOSE * H) return telForm(t, '23時を超えます');

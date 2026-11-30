@@ -26,16 +26,22 @@ export const dnum = t => jd(t).getUTCDate();
 export const wday = t => jd(t).getUTCDay();
 export const hourOf = t => jd(t).getUTCHours();
 
-// WEB予約できるコース（チラシと同じ料金。dur は分、30分単位）
-export const COURSES = [
-  { id: 'm30', name: 'もみほぐし 30分', dur: 30, price: 4400, local: 3300 },
-  { id: 'm60', name: 'もみほぐし 60分', dur: 60, price: 6600, local: 5500 },
+// メニュー（チラシと同じ料金）。dur は施術時間（分）。島民割はもみほぐしのみ
+export const MENUS = [
+  { id: 'momi', name: 'もみほぐし', lead: '島を歩いた脚に、しっかり手圧。',
+    text: '八丈富士の下山後や、立ち仕事のあとに。男性施術者がふくらはぎから太ももまでじっくりほぐします。肩・腰のご希望も。ご希望に応じてオイルも使用します。',
+    local: true, options: [ { id: 'm30', dur: 30, price: 4400, local: 3300 }, { id: 'm60', dur: 60, price: 6600, local: 5500 } ] },
+  { id: 'ashi', name: '足つぼ＆足湯', lead: 'その疲れ、足元から。',
+    text: 'まずは足湯でひと息。温まったらオイルで足裏を力強く押しほぐします。',
+    options: [ { id: 'a40', dur: 40, price: 3000 } ] },
+  { id: 'ashitaba', name: '明日葉蒸し', lead: '八丈島の明日葉をたっぷり加えた、特別なよもぎ蒸し。',
+    text: '立ちのぼる草の香りに包まれて、温かな蒸気の中でゆっくり過ごす40分。', highlight: true,
+    options: [ { id: 's40', dur: 40, price: 4400 } ] },
 ];
-// お電話でのみ受け付けるメニュー（予約ページで案内だけ表示）
-export const PHONE_MENUS = [
-  { name: '足つぼ＆足湯', dur: 40, price: 3000, lead: 'その疲れ、足元から。', text: 'まずは足湯でひと息。温まったらオイルで足裏を力強く押しほぐします。' },
-  { name: '明日葉蒸し', dur: 40, price: 4400, lead: '八丈島の明日葉をたっぷり加えた、特別なよもぎ蒸し。', text: '立ちのぼる草の香りに包まれて、温かな蒸気の中でゆっくり過ごす40分。' },
-];
+// 予約で使う一覧（block＝押さえる枠の長さ。30分単位に切り上げ）
+export const COURSES = MENUS.flatMap(m => m.options.map(o => ({
+  id: o.id, menu: m.id, name: `${m.name} ${o.dur}分`, dur: o.dur, block: Math.ceil(o.dur / 30) * 30,
+  price: o.price, local: o.local ?? o.price, hasLocal: !!m.local })));
 export const yen = n => Number(n).toLocaleString('ja-JP') + '円';
 
 // ---- 匿名ログイン（お客様にはログイン操作なし） ----
