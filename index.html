@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ほぐしのたにやん ご予約</title>
 <meta name="description" content="八丈島のリラクゼーション「ほぐしのたにやん」。もみほぐし・足つぼ＆足湯・明日葉蒸し。もみほぐしはWEBで予約できます。">
-<script>/* 間借り表の古いリンク（#合言葉つき）は間借り表へ */ if(/^#[A-Za-z0-9]{16,}$/.test(location.hash)) location.replace('share.html'+location.hash);</script>
+<script>/* 間借り表の古いリンク（#合言葉つき）や、以前ホーム画面に追加した店舗シェアのアイコン（アプリ表示で開く）は間借り表へ */
+if(/^#[A-Za-z0-9]{16,}$/.test(location.hash)) location.replace('share.html'+location.hash);
+else { try { if((matchMedia('(display-mode: standalone)').matches || navigator.standalone) && localStorage.getItem('share-board2')) location.replace('share.html'); } catch(_){} }</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1f3a2e">

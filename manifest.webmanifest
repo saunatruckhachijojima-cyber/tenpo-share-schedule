@@ -1,7 +1,7 @@
 {
  "name": "店舗シェア予定表",
  "short_name": "店舗シェア",
- "start_url": "./",
+ "start_url": "share.html",
  "display": "standalone",
  "background_color": "#fbf7f1",
  "theme_color": "#fbf7f1",
@@ -17,5 +17,7 @@
    "sizes": "512x512",
    "type": "image/png"
   }
- ]
+ ],
+ "id": "share.html",
+ "scope": "./"
 }
