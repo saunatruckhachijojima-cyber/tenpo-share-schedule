@@ -2,7 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, doc, getDoc, setDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
-import { firebaseConfig, NOTIFY_URL, SHOP } from "./config.js";
+import { firebaseConfig, NOTIFY_URL, SHOP } from "./config.js?v=202612010125";
 
 export { NOTIFY_URL, SHOP };
 export const app = initializeApp(firebaseConfig);
