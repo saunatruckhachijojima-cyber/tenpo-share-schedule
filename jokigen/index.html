@@ -44,7 +44,9 @@ button{cursor:pointer;touch-action:manipulation}
 .note{font-size:14px;color:#d5ddec;margin:12px 0 0}
 .set label{display:block;font-weight:700;margin-top:20px}
 .set input{width:100%;padding:14px;border-radius:8px;border:2px solid #8190ae;background:#fff;color:var(--ink);font-size:16px;margin-top:6px}
-.msg{min-height:3.5em;margin:18px 0;font-weight:700;white-space:pre-line}
+.msg{margin:22px 0 14px;padding:14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;white-space:pre-line}
+.msg.bad{background:#ffe2a3;color:#33270a}.msg.good{background:#17663c;color:#fff}
+details{margin-top:22px}summary{color:#d5ddec;padding:8px 0;cursor:pointer}
 
 /* 同意書 */
 #form{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
@@ -97,7 +99,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8593;border-rad
 <body>
 
 <main id="home" class="dark" hidden><div class="wrap">
-  <p class="brand">JOKIGEN<small>利用同意書</small></p>
+  <p class="brand">JOKIGEN<small>利用同意書（アプリ第2版）</small></p>
   <dl class="state">
     <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
     <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
@@ -113,13 +115,15 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8593;border-rad
 
 <main id="set" class="dark set" hidden><div class="wrap">
   <p class="brand" style="font-size:26px">Googleとの接続設定</p>
-  <p class="note">最初に1回だけ入力します。この端末の中だけに保存され、GitHubには載りません。</p>
-  <label for="i-url">ウェブアプリのURL</label>
-  <input id="i-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec">
-  <label for="i-key">合言葉</label>
-  <input id="i-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <p class="msg" id="set-msg" role="status"></p>
+  <p class="note">最初に1回だけ入力します。合言葉はこの端末の中だけに保存されます。</p>
+  <label for="i-key">合言葉（英数字12文字）</label>
+  <input id="i-key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <details><summary>保存先のURLを変える（ふだんは不要）</summary>
+    <label for="i-url">ウェブアプリのURL</label>
+    <input id="i-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </details>
   <div class="push">
+    <p class="msg" id="set-msg" role="status" hidden></p>
     <button class="btn btn-gold" id="link">接続を確認して保存</button>
     <button class="btn btn-line" id="back">戻る</button>
   </div>
@@ -278,22 +282,30 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) flush();
 setInterval(()=>{ if(queue().length) flush(); },60000);
 
 /* --- 接続設定 --- */
-$("to-set").onclick=()=>{ const c=load(K.c,{url:"",key:""}); $("i-url").value=c.url; $("i-key").value=c.key; $("set-msg").textContent=""; show("set"); };
+const DEFAULT_URL="https://script.google.com/macros/s/AKfycbyUWkjmEewRO3CKRz1Sz97WHDQrWpqeB1ijoTOCdZgPjJ5FXHMCVgDtJsR1yTnsyNKj7w/exec";
+function say(text,kind){ const m=$("set-msg"); m.hidden=!text; m.textContent=text; m.className="msg "+(kind||""); if(text) m.scrollIntoView({block:"nearest"}); }
+$("to-set").onclick=()=>{ const c=load(K.c,{url:DEFAULT_URL,key:""}); $("i-url").value=c.url; $("i-key").value=""; $("i-key").placeholder=c.key?"設定済み（変えるときだけ入力）":""; say(""); show("set"); };
 $("back").onclick=()=>show("home");
 $("link").onclick=async()=>{
-  const link={url:$("i-url").value.trim(),key:$("i-key").value.trim()}, m=$("set-msg");
-  if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(link.url)){ m.textContent="URLは https://script.google.com/ で始まり /exec で終わるものを貼ってください。"; return; }
-  if(!link.key){ m.textContent="合言葉を入力してください。"; return; }
-  m.textContent="確認しています…"; $("link").disabled=true;
+  document.activeElement?.blur?.();
+  // 貼り付けで混ざった空白・改行・全角・引用符を取り除く
+  const clean=v=>v.normalize("NFKC").replace(/[\s​-‍﻿"'`]/g,"");
+  const found=clean($("i-url").value||DEFAULT_URL).match(/https:\/\/script\.google\.com\/[^?#]+\/exec/);
+  const link={url:found?found[0]:"",key:clean($("i-key").value)||load(K.c,{key:""}).key};
+  if(!link.url) return say("保存先のURLが正しくありません。/exec で終わるURLを入れてください。","bad");
+  if(!link.key) return say("合言葉を入力してください。","bad");
+  if(/script\.google\.com|docs\.google\.com/.test(link.key)) return say("合言葉の欄にURLが入っています。「設定」シートのB1にある英数字12文字を入れてください。","bad");
+  say("確認しています…（最大30秒）"); $("link").disabled=true;
   try{
     const r=await call(link,{action:"ping"},30000);
     if(r.ok===true){
-      if(!save(K.c,link)){ m.textContent="この端末に設定を保存できません。プライベートブラウズを解除してください。"; return; }
+      if(!save(K.c,link)) return say("この端末に設定を保存できません。プライベートブラウズ（シークレット）を解除してください。","bad");
       navigator.storage?.persist?.().catch(()=>{});
-      m.textContent="接続できました。署名は自動でGoogleドライブに保存されます。"; flush();
-    }else m.textContent = r.error==="key" ? "合言葉が違います。スプレッドシートの「設定」シートを確認してください。" : "Google側でエラーが出ています："+r.error;
-  }catch{
-    m.textContent = navigator.onLine ? "接続できません。URLが正しいか、デプロイの「アクセスできるユーザー」が「全員」かを確認してください。" : "電波がありません。つながる場所でもう一度押してください。";
+      say("接続できました。最初の画面に戻ります。","good"); flush();
+      setTimeout(()=>{ if(current==="set") show("home"); },2000);
+    }else say(r.error==="key" ? "合言葉が違います（入力は"+link.key.length+"文字）。「設定」シートのB1をもう一度コピーしてください。" : "Google側でエラーが出ています："+r.error,"bad");
+  }catch(e){
+    say((navigator.onLine ? "Googleにつながりませんでした。広告ブロックを切るか、SafariやChromeで開き直してください。" : "電波がありません。つながる場所でもう一度押してください。")+"\n（詳細："+(e&&e.name||"")+" "+(e&&e.message||"")+"）","bad");
   }finally{ $("link").disabled=false; }
 };
 $("retry").onclick=async()=>{ $("retry").disabled=true; $("s-err").textContent="送信しています…"; await flush(); $("retry").disabled=false; drawHome(); };
