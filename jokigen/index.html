@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#13213c">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="JOKIGEN同意書">
+<title>JOKIGEN 利用同意書</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#13213c; --navy2:#22365d; --ink:#171a20; --sub:#565d69;
+  --line:#b9c0cb; --pale:#eef1f6; --red:#a81616; --redbg:#fff0ef;
+  --gold:#f0b845; --ok:#17663c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:#fff;line-height:1.75;font-size:16px;
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+
+/* スタッフ画面・完了画面 */
+.dark{min-height:100vh;min-height:100dvh;background:var(--navy);color:#fff;
+  padding:calc(28px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));display:flex}
+.dark .wrap{width:100%;display:flex;flex-direction:column}
+.brand{font-size:40px;font-weight:800;letter-spacing:.04em;line-height:1.15;margin:0}
+.brand small{display:block;font-size:18px;font-weight:600;letter-spacing:0;margin-top:8px;color:#d5ddec}
+.state{margin:26px 0;border-top:1px solid #4a5d83}
+.state div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #4a5d83}
+.state dt{color:#d5ddec}.state dd{margin:0;font-weight:700;text-align:right}
+.state .bad{color:#ffd37a}
+.push{margin-top:auto}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:18px;font-weight:800;font-size:19px;min-height:60px}
+.btn-gold{background:var(--gold);color:#1c1605}
+.btn-line{background:transparent;color:#fff;border:2px solid #8190ae;font-size:16px;min-height:52px;padding:12px;margin-top:12px}
+.note{font-size:14px;color:#d5ddec;margin:12px 0 0}
+.set label{display:block;font-weight:700;margin-top:20px}
+.set input{width:100%;padding:14px;border-radius:8px;border:2px solid #8190ae;background:#fff;color:var(--ink);font-size:16px;margin-top:6px}
+.msg{min-height:3.5em;margin:18px 0;font-weight:700;white-space:pre-line}
+
+/* 同意書 */
+#form{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.ver{font-size:13px;color:var(--sub);text-align:right;margin:calc(14px + env(safe-area-inset-top)) 0 10px}
+h1{font-size:25px;line-height:1.4;margin:0}
+h1,h2,.warn p,.err,.lead{word-break:auto-phrase}
+h1.annex{margin-top:44px;padding-top:26px;border-top:6px solid var(--navy);font-size:22px}
+.lead{color:var(--sub);margin:6px 0 18px;font-size:15px}
+h2{font-size:19px;line-height:1.45;margin:30px 0 8px}
+#doc p{margin:8px 0}
+#doc ol,#doc ul{margin:0;padding-left:1.6em}
+#doc li{margin:7px 0}
+.warn{border:3px solid #c62424;background:var(--redbg);padding:18px 16px;margin:0 0 20px}
+.warn p{font-weight:700}
+.warn p:first-child{font-size:20px;color:var(--red);line-height:1.45;margin-top:0}
+.warn .red{color:var(--red);font-size:17px}
+.warn .small{font-weight:400;font-size:14px;margin-bottom:0}
+.strong{font-weight:700;border-left:6px solid var(--red);background:var(--redbg);padding:12px 14px}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{border:1px solid #7d8593;padding:11px 12px;text-align:left;vertical-align:middle}
+th{background:var(--navy);color:#fff;font-size:15px}
+td:last-child{font-weight:800;color:var(--red);white-space:nowrap;text-align:right;font-size:18px}
+fieldset{border:0;padding:0;margin:40px 0 0;min-width:0}
+legend{font-size:20px;font-weight:800;padding:0;margin-bottom:10px}
+.chk{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:15px 14px;margin-top:10px;font-weight:600;line-height:1.6;cursor:pointer}
+.chk input{flex:none;width:30px;height:30px;margin:0;accent-color:var(--ok)}
+.chk:has(input:checked){border-color:var(--ok);background:#eef8f2}
+.agree{font-weight:700;margin:26px 0 0;background:var(--pale);padding:14px}
+.f{margin-top:20px}
+.f label,.f .lab{display:block;font-weight:700}
+.f input{width:100%;min-width:0;height:56px;padding:0 14px;border:2px solid #7d8593;border-radius:8px;background:#fff;font-size:19px;margin-top:6px;-webkit-appearance:none;appearance:none}
+.err{color:var(--red);font-weight:700;font-size:15px;margin:6px 0 0}
+.bad-f input,.bad-f canvas,.bad-f.chk{border-color:var(--red)!important}
+.sig{position:relative;margin-top:6px}
+canvas{display:block;width:100%;height:210px;border:2px solid #7d8593;border-radius:8px;background:#fff;touch-action:none}
+.sig span{position:absolute;inset:0;display:grid;place-items:center;color:#6d7480;pointer-events:none;font-size:17px}
+.sighead{display:flex;justify-content:space-between;align-items:flex-end}
+.clear{background:#fff;border:2px solid #7d8593;border-radius:8px;padding:7px 14px;font-weight:700;min-height:44px}
+.btn-navy{background:var(--navy);color:#fff;margin-top:26px}
+.btn-hold{display:block;margin:26px auto 0;background:none;border:0;color:var(--sub);font-size:14px;padding:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dark .btn-hold{color:#fff;border:2px solid #8190ae;border-radius:12px;width:100%;font-size:17px;font-weight:700;background:linear-gradient(var(--navy2),var(--navy2)) no-repeat 0/0 100%}
+.btn-hold.holding{background-size:100% 100%!important;transition:background-size 1.5s linear}
+.done h1{font-size:clamp(24px,7.6vw,34px);margin-top:8vh}
+.done .big{font-size:19px}
+.send{margin-top:26px;padding:16px;border-radius:10px;background:var(--navy2);font-weight:700}
+.send.ok{background:#17663c}.send.wait{background:#ffe2a3;color:#33270a}
+@media (prefers-reduced-motion:reduce){.btn-hold.holding{transition-timing-function:steps(3)}}
+</style>
+</head>
+<body>
+
+<main id="home" class="dark" hidden><div class="wrap">
+  <p class="brand">JOKIGEN<small>利用同意書</small></p>
+  <dl class="state">
+    <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
+    <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
+    <div><dt>最後に保存した時刻</dt><dd id="s-last"></dd></div>
+  </dl>
+  <p class="note" id="s-err" role="status"></p>
+  <div class="push">
+    <button class="btn btn-gold" id="start">同意書を開いてお客様に渡す</button>
+    <button class="btn btn-line" id="retry">未送信分を今すぐ送る</button>
+    <button class="btn btn-line" id="to-set">Googleとの接続設定</button>
+  </div>
+</div></main>
+
+<main id="set" class="dark set" hidden><div class="wrap">
+  <p class="brand" style="font-size:26px">Googleとの接続設定</p>
+  <p class="note">最初に1回だけ入力します。この端末の中だけに保存され、GitHubには載りません。</p>
+  <label for="i-url">ウェブアプリのURL</label>
+  <input id="i-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec">
+  <label for="i-key">合言葉</label>
+  <input id="i-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="msg" id="set-msg" role="status"></p>
+  <div class="push">
+    <button class="btn btn-gold" id="link">接続を確認して保存</button>
+    <button class="btn btn-line" id="back">戻る</button>
+  </div>
+</div></main>
+
+<main id="form" hidden><form class="wrap" novalidate autocomplete="off">
+  <p class="ver" id="ver"></p>
+  <div id="doc"></div>
+  <fieldset><legend>重要事項の確認</legend><div id="checks"></div></fieldset>
+  <p class="agree" id="agree"></p>
+  <div class="f" data-f="date"><label for="date">利用日</label><input id="date" type="date" required></div>
+  <div class="f" data-f="name"><label for="name">代表利用者氏名</label><input id="name" type="text" maxlength="60" autocomplete="off" required></div>
+  <div class="f" data-f="tel"><label for="tel">電話番号</label><input id="tel" type="tel" inputmode="tel" maxlength="24" autocomplete="off" required></div>
+  <div class="f" data-f="sig">
+    <div class="sighead"><span class="lab" id="siglab">署名</span><button type="button" class="clear" id="clear">書き直す</button></div>
+    <div class="sig"><canvas id="pad" role="img" aria-labelledby="siglab"></canvas><span id="hint">枠の中に指でお名前を書いてください</span></div>
+  </div>
+  <button class="btn btn-navy" type="submit" id="submit">同意して署名を提出する</button>
+  <button type="button" class="btn-hold" data-hold="home">スタッフ用：長押しで中止して戻る</button>
+</form></main>
+
+<main id="done" class="dark done" hidden><div class="wrap">
+  <h1>ご署名<br>ありがとうございました</h1>
+  <p class="big">この端末をスタッフへ<br>お返しください。</p>
+  <p class="send" id="send" role="status"></p>
+  <div class="push"><button type="button" class="btn-hold" data-hold="home">スタッフ用：長押しで最初の画面へ</button></div>
+</div></main>
+
+<script>
+"use strict";
+/* ============================================================
+   同意書の文面　ここを書き換えると、画面と保存PDFの両方に反映されます。
+   文面を変えたら VERSION も必ず変えてください（どの版に署名したか残すため）。
+   ============================================================ */
+const VERSION = "2026年12月版";
+const AGREEMENT = [
+  {t:"title", x:"サウナトラック「JOKIGEN」利用同意書"},
+  {t:"lead",  x:"安全上の注意・事故時の責任・設備取扱いに関する確認"},
+  {t:"warn",  x:[
+    ["", "【最重要】使用後のサウナストーブは「自然鎮火」厳守"],
+    ["", "使用後は吸気口を閉じ、必ず自然鎮火させてください。"],
+    ["", "通常の鎮火目的で、備え付けの火消しスプレーまたは水を使用したことが確認された場合、"],
+    ["red", "ストーブへのダメージに対する違約金（設備損傷対応費）20,000円 をご負担いただきます。"],
+    ["small", "※火災・人命に危険があるなど、緊急の消火が必要な場合を除きます。"]]},
+  {t:"p", x:"本書への署名をもって、利用者は以下の内容を確認・理解し、同意したものとします。"},
+
+  {t:"h", x:"1．サウナ利用時の安全上の注意"},
+  {t:"ol", x:[
+    "サウナは高温環境のため、脱水、熱中症、めまい、立ちくらみ、転倒、やけど、体調悪化等の危険があります。",
+    "発熱、強い疲労、睡眠不足、二日酔い等、体調が優れない場合は利用しないでください。飲酒後・飲酒しながらの利用は禁止します。",
+    "持病、妊娠、服薬中などサウナ利用に不安がある場合は、必要に応じて医師へ相談し、ご自身の判断でご利用ください。",
+    "利用前後・利用中は適切に水分補給し、めまい、吐き気、頭痛、動悸、胸痛、息苦しさ等の異常を感じた場合は直ちに利用を中止してください。",
+    "無理な長時間利用や我慢比べは禁止します。ストーブ・煙突等の高温部には触れず、指定外の物・液体・薬品等をストーブへ投入しないでください。",
+    "未成年者は保護者または責任ある成人の管理・監督のもとで利用してください。"]},
+
+  {t:"h", x:"2．事故・ケガ・体調不良等について"},
+  {t:"p", x:"利用者は、サウナ利用に一定の身体的リスクがあることを理解し、自身の体調と利用方法を管理するものとします。利用者本人の体調、不注意、危険行為、本同意書またはスタッフの指示への違反等、利用者側の事情により生じたケガ・体調不良・事故・所持品の紛失や破損等について、当店は責任を負いません。ただし、法令上当店が責任を負うべき場合を除きます。"},
+
+  {t:"h", x:"3．車両・設備・周辺設備の取扱い"},
+  {t:"p", x:"利用者の故意・過失、不適切な使用、注意事項への違反等によって車両・サウナ設備・備品を破損、紛失または著しく汚損した場合、修理・交換等の実費をご負担いただく場合があります。事故・異常・破損を確認した場合は使用を中止し、速やかに当店へ連絡してください。"},
+  {t:"strong", x:"利用者の故意・過失、不適切な使用、注意事項への違反等によって周辺設備を著しく破損させた場合、利用者は、修理・交換等に要する実費を弁償するものとします。"},
+  {t:"p", x:"「周辺設備」とは、利用場所およびその周辺にある建物、柵、ベンチ、シャワー、水道・電気設備、駐車場、植栽等をいい、当店以外の方が所有・管理するものを含みます。通常の使用による損耗や、利用者の責任によらない破損は、弁償の対象外とします。"},
+
+  {t:"h", x:"4．保険が適用されない場合・事故発生時の対応"},
+  {t:"p", x:"飲酒運転、無免許運転、当店が認めていない者による運転、故意による事故、虚偽申告、警察への届出を行わない場合等、保険契約上の補償対象外となる行為があった場合は、修理費・レッカー費用その他実際に発生した損害をご負担いただく場合があります。事故発生時は、(1)負傷者の救護、(2)警察への連絡、(3)当店への連絡を速やかに行い、相手方とその場で示談・金銭支払い・責任割合の約束等をしないでください。"},
+
+  {t:"h", x:"5．利用停止"},
+  {t:"p", x:"スタッフが危険と判断した場合、または本同意書に反する利用が確認された場合、安全確保のため利用を中止していただくことがあります。重大なルール違反・危険行為による利用中止の場合、利用料金の返金はいたしかねます。"},
+
+  {t:"annex", x:"別紙1　車両事故・破損時の営業休止補償（NOC）規定"},
+  {t:"lead", x:"サウナトラック「JOKIGEN」利用同意書 付属規定"},
+  {t:"strong", x:"保険の免責金額は原則いただきません。その代わり、営業不能につながる事故・破損には下記NOCが発生します。"},
+  {t:"p", x:"対象となる車両事故について保険を使用する場合、原則として利用者から保険の免責金額はいただきません。その代わり、利用期間中に事故・破損が発生し、修理・整備等により通常営業ができなくなる場合は、下記の営業休止補償金（NOC）をご負担いただきます。これは修理代そのものではなく、サウナトラックを営業に使用できなくなることに対する補償です。"},
+  {t:"table", x:[
+    ["車両の状態","営業休止補償金"],
+    ["タイヤのパンク・タイヤ損傷","20,000円"],
+    ["板金修理・部品交換を要する程度の大きな凹み・外装損傷","100,000円"],
+    ["安全に自走できない、またはレッカー移動等が必要となる事故・破損","300,000円"]]},
+  {t:"h", x:"適用条件"},
+  {t:"ul", x:[
+    "自損事故だけでなく、第三者から衝突された場合等の「もらい事故」を含め、利用期間中に発生した事故・破損を対象とします。",
+    "複数区分に該当する場合は、原則として最も高い区分のみを適用し、重複して請求しません。",
+    "当店側の責任による損傷、通常の経年劣化・通常損耗等については対象外とします。",
+    "飲酒運転、無免許運転、無断運転、故意、虚偽申告、警察への未届出等により保険が適用されない場合は、NOCとは別に修理費・レッカー費用その他実際に発生した損害をご負担いただく場合があります。"]},
+  {t:"p", x:"本別紙は「JOKIGEN利用同意書」と一体をなす規定です。本紙の署名をもって、本別紙の内容についても確認・同意したものとします。"}
+];
+const CHECKS = [
+  "サウナの安全上の注意事項を確認しました。",
+  "ストーブは吸気口を閉じて自然鎮火し、通常時に水・火消しスプレーを使用しません。",
+  "周辺設備を著しく破損させた場合、修理・交換等の実費を弁償することに同意します。",
+  "別紙「営業休止補償（NOC）規定」の内容も確認し、同意します。"
+];
+const AGREE_TEXT = "私は本同意書および別紙NOC規定の内容を確認・理解したうえで同意し、サウナトラック「JOKIGEN」を利用します。";
+/* ===================== 文面ここまで ===================== */
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
+
+/* --- 端末内の保存 --- */
+const K = {q:"jokigen-doui-queue", c:"jokigen-doui-link", l:"jokigen-doui-last"};
+const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } };
+const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch{ return false; } };
+let memory = [];            // 端末に書き込めなかった場合の控え
+const queue = () => load(K.q,[]).concat(memory);
+const dequeue = id => { memory = memory.filter(r=>r.id!==id); const q=load(K.q,[]); if(q.some(r=>r.id===id)) save(K.q,q.filter(r=>r.id!==id)); };
+
+/* --- 画面の切替 --- */
+let current="";
+function show(id){
+  current=id;
+  for(const s of ["home","set","form","done"]) $(s).hidden = s!==id;
+  scrollTo(0,0);
+  if(id==="home") drawHome();
+}
+let lastError="";
+function drawHome(){
+  const linked=!!load(K.c,null), n=queue().length;
+  $("s-link").textContent = linked ? "接続済み" : "未接続"; $("s-link").className = linked?"":"bad";
+  $("s-wait").textContent = n+"件"; $("s-wait").className = n?"bad":"";
+  $("s-last").textContent = load(K.l,"まだありません");
+  $("retry").hidden = !n || !linked;
+  $("s-err").textContent = !linked ? "接続するまで、署名はこの端末の中だけに残ります。先に接続設定をしてください。" : n ? lastError : "";
+}
+
+/* --- Googleへの送信 --- */
+async function call(link, body, ms){
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms);
+  try{
+    // text/plain で送る（Apps Script は事前確認リクエストに応答できないため）
+    const r=await fetch(link.url,{method:"POST",body:JSON.stringify({...body,key:link.key}),headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ac.signal});
+    return JSON.parse(await r.text());
+  } finally { clearTimeout(t); }
+}
+let running=null;
+function flush(){ return running ??= doFlush().finally(()=>{ running=null; if(current==="home") drawHome(); }); }
+async function doFlush(){
+  const link=load(K.c,null); if(!link) return;
+  const tried=new Set();
+  for(;;){
+    const rec=queue().find(r=>!tried.has(r.id)); if(!rec) break;
+    tried.add(rec.id);
+    let res;
+    try{ res=await call(link,{action:"save",record:rec},90000); }
+    catch{ lastError="送信できませんでした。電波が戻ると自動で送り直します。"; break; }
+    if(res && res.ok===true && res.id===rec.id){
+      dequeue(rec.id); lastError="";
+      save(K.l,new Date().toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}));
+    }else{
+      lastError = res && res.error==="key" ? "合言葉が一致しません。接続設定を確認してください。" : "Google側でエラーが出ています："+((res&&res.error)||"原因不明");
+      if(res && res.error==="key") break;
+    }
+  }
+}
+addEventListener("online",flush);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) flush(); });
+setInterval(()=>{ if(queue().length) flush(); },60000);
+
+/* --- 接続設定 --- */
+$("to-set").onclick=()=>{ const c=load(K.c,{url:"",key:""}); $("i-url").value=c.url; $("i-key").value=c.key; $("set-msg").textContent=""; show("set"); };
+$("back").onclick=()=>show("home");
+$("link").onclick=async()=>{
+  const link={url:$("i-url").value.trim(),key:$("i-key").value.trim()}, m=$("set-msg");
+  if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(link.url)){ m.textContent="URLは https://script.google.com/ で始まり /exec で終わるものを貼ってください。"; return; }
+  if(!link.key){ m.textContent="合言葉を入力してください。"; return; }
+  m.textContent="確認しています…"; $("link").disabled=true;
+  try{
+    const r=await call(link,{action:"ping"},30000);
+    if(r.ok===true){
+      if(!save(K.c,link)){ m.textContent="この端末に設定を保存できません。プライベートブラウズを解除してください。"; return; }
+      navigator.storage?.persist?.().catch(()=>{});
+      m.textContent="接続できました。署名は自動でGoogleドライブに保存されます。"; flush();
+    }else m.textContent = r.error==="key" ? "合言葉が違います。スプレッドシートの「設定」シートを確認してください。" : "Google側でエラーが出ています："+r.error;
+  }catch{
+    m.textContent = navigator.onLine ? "接続できません。URLが正しいか、デプロイの「アクセスできるユーザー」が「全員」かを確認してください。" : "電波がありません。つながる場所でもう一度押してください。";
+  }finally{ $("link").disabled=false; }
+};
+$("retry").onclick=async()=>{ $("retry").disabled=true; $("s-err").textContent="送信しています…"; await flush(); $("retry").disabled=false; drawHome(); };
+
+/* --- 文面の表示 --- */
+function drawDoc(){
+  $("ver").textContent="利用同意書　"+VERSION;
+  const d=$("doc");
+  for(const b of AGREEMENT){
+    let e;
+    if(b.t==="title") e=el("h1","",b.x);
+    else if(b.t==="annex") e=el("h1","annex",b.x);
+    else if(b.t==="lead") e=el("p","lead",b.x);
+    else if(b.t==="h") e=el("h2","",b.x);
+    else if(b.t==="strong") e=el("p","strong",b.x);
+    else if(b.t==="warn"){ e=el("div","warn"); b.x.forEach(([c,x])=>e.append(el("p",c,x))); }
+    else if(b.t==="ol"||b.t==="ul"){ e=el(b.t); b.x.forEach(x=>e.append(el("li","",x))); }
+    else if(b.t==="table"){ e=el("table"); b.x.forEach((r,i)=>{ const tr=el("tr"); r.forEach(x=>tr.append(el(i?"td":"th","",x))); e.append(tr); }); }
+    else e=el("p","",b.x);
+    d.append(e);
+  }
+  CHECKS.forEach((x,i)=>{ const l=el("label","chk"), c=el("input"); c.type="checkbox"; c.id="c"+i; l.dataset.f="c"+i; l.append(c,el("span","",x)); $("checks").append(l); });
+  $("agree").textContent=AGREE_TEXT;
+}
+
+/* --- 署名欄 --- */
+const pad=$("pad"), ctx=pad.getContext("2d");
+let strokes=[], active=null, base=null;
+function ink(c,s,w){
+  c.lineCap=c.lineJoin="round"; c.strokeStyle=c.fillStyle="#10182a"; c.lineWidth=w;
+  for(const p of s){
+    c.beginPath();
+    if(p.length===1){ c.arc(p[0][0],p[0][1],w/2,0,7); c.fill(); continue; }
+    c.moveTo(...p[0]);
+    for(let i=1;i<p.length-1;i++) c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
+    c.lineTo(...p[p.length-1]); c.stroke();
+  }
+}
+function redraw(){
+  const w=pad.clientWidth,h=pad.clientHeight; if(!w) return;
+  const r=devicePixelRatio||1;
+  if(base && base.w!==w && strokes.length){ // 画面の回転：縦横比を保って縮尺を合わせる
+    const k=Math.min(w/base.w,1.0); if(k<1) strokes=strokes.map(p=>p.map(([x,y])=>[x*k,y*k]));
+  }
+  base={w,h};
+  pad.width=Math.round(w*r); pad.height=Math.round(h*r); ctx.setTransform(r,0,0,r,0,0); ink(ctx,strokes,3);
+  $("hint").hidden=strokes.length>0;
+}
+const at=e=>{ const b=pad.getBoundingClientRect(); return [e.clientX-b.left-pad.clientLeft,e.clientY-b.top-pad.clientTop]; };
+pad.addEventListener("pointerdown",e=>{ if(active!==null||e.button>0) return; e.preventDefault(); document.activeElement?.blur?.(); active=e.pointerId; try{pad.setPointerCapture(active);}catch{} strokes.push([at(e)]); redraw(); mark("sig",""); });
+pad.addEventListener("pointermove",e=>{ if(e.pointerId!==active) return; const ev=e.getCoalescedEvents?.()||[]; for(const v of ev.length?ev:[e]) strokes[strokes.length-1].push(at(v)); redraw(); });
+for(const n of ["pointerup","pointercancel"]) pad.addEventListener(n,e=>{ if(e.pointerId===active) active=null; });
+$("clear").onclick=()=>{ strokes=[]; active=null; redraw(); };
+addEventListener("resize",redraw);
+const inkLength=()=>strokes.reduce((a,p)=>a+p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):s,0),0);
+function signature(){
+  const c=document.createElement("canvas"), w=pad.clientWidth, h=pad.clientHeight, k=900/w;
+  c.width=900; c.height=Math.round(h*k);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.scale(k,k); ink(x,strokes,3);
+  return {png:c.toDataURL("image/png").split(",")[1],w:c.width,h:c.height};
+}
+
+/* --- 入力チェックと提出 --- */
+function mark(f,text){
+  const b=document.querySelector(`[data-f="${f}"]`); b.classList.toggle("bad-f",!!text);
+  const old=b.classList.contains("chk")?b.nextElementSibling:b.querySelector(".err");
+  if(old&&old.classList.contains("err")) old.remove();
+  if(text){ const e=el("p","err",text); e.setAttribute("role","alert"); b.classList.contains("chk")?b.after(e):b.append(e); }
+}
+document.querySelector("form").addEventListener("input",e=>{ const b=e.target.closest("[data-f]"); if(b) mark(b.dataset.f,""); });
+const today=()=>{ const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
+function reset(){
+  document.querySelector("form").reset(); strokes=[]; active=null;
+  document.querySelectorAll(".err").forEach(e=>e.remove()); document.querySelectorAll(".bad-f").forEach(e=>e.classList.remove("bad-f"));
+  $("date").value=today();
+}
+$("start").onclick=()=>{ reset(); show("form"); redraw(); };
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let submitting=false;
+document.querySelector("form").addEventListener("submit",async e=>{
+  e.preventDefault(); if(submitting) return;
+  const name=$("name").value.trim(), tel=$("tel").value.normalize("NFKC").trim().replace(/[‐-―ー−]/g,"-"), digits=tel.replace(/\D/g,"");
+  const errs=[];
+  const need=(f,bad,t)=>{ mark(f,bad?t:""); if(bad) errs.push(f); };
+  CHECKS.forEach((_,i)=>need("c"+i,!$("c"+i).checked,"内容をご確認のうえ、チェックを入れてください。"));
+  need("date",!$("date").value,"利用日を選んでください。");
+  need("name",!name,"氏名を入力してください。");
+  need("tel",!/^[\d+\-() ]+$/.test(tel)||digits.length<10||digits.length>15,"電話番号を市外局番から入力してください。");
+  need("sig",inkLength()<60,"枠の中に署名してください。");
+  if(errs.length){ document.querySelector(`[data-f="${errs[0]}"]`).scrollIntoView({block:"center"}); return; }
+  submitting=true;
+  const rec={id:newId(),version:VERSION,date:$("date").value,name,tel,signedAt:new Date().toISOString(),
+    checks:CHECKS,agree:AGREE_TEXT,agreement:AGREEMENT,signature:signature()};
+  const q=load(K.q,[]); q.push(rec);
+  const stored=save(K.q,q); if(!stored) memory.push(rec);
+  reset(); show("done"); submitting=false;
+  const s=$("send");
+  s.className="send"; s.textContent="保存しています…";
+  await flush();
+  if(queue().some(r=>r.id===rec.id)) await flush();   // 別の送信と重なった場合の念押し
+  if(!queue().some(r=>r.id===rec.id)){ s.className="send ok"; s.textContent="同意書を保存しました。"; }
+  else{ s.className="send wait"; s.textContent= stored ? "この端末に保存しました。電波がつながると自動で送信します。" : "端末に保存できていません。スタッフへ：送信が終わるまでこの画面を閉じないでください。"; }
+});
+
+/* --- スタッフ用の長押し --- */
+document.querySelectorAll("[data-hold]").forEach(b=>{
+  let t; const stop=()=>{ clearTimeout(t); b.classList.remove("holding"); };
+  const go=()=>{ stop(); reset(); show(b.dataset.hold); };
+  b.addEventListener("pointerdown",()=>{ b.classList.add("holding"); t=setTimeout(go,1500); });
+  for(const n of ["pointerup","pointerleave","pointercancel"]) b.addEventListener(n,stop);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+  b.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.repeat){ b.classList.add("holding"); clearTimeout(t); t=setTimeout(go,1500); } });
+  b.addEventListener("keyup",stop);
+});
+
+drawDoc(); show("home"); flush();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
