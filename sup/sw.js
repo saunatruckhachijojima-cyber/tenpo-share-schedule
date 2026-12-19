@@ -1,5 +1,5 @@
 // 電波がない場所でも同意書を開けるようにするファイル。触らなくて大丈夫です。
-const CACHE = "sup-doui-v2";
+const CACHE = "sup-doui-v3";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));

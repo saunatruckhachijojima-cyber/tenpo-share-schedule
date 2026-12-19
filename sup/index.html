@@ -113,6 +113,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 .btn-hold{display:block;margin:26px auto 0;background:none;border:0;color:var(--sub);font-size:14px;padding:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dark .btn-hold{color:#fff;border:2px solid #7e95ad;border-radius:12px;width:100%;font-size:17px;font-weight:700;background:linear-gradient(var(--navy2),var(--navy2)) no-repeat 0/0 100%}
 .btn-hold.holding{background-size:100% 100%!important;transition:background-size 1.5s linear}
+.who2{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--gold);color:#2a1f00;font-weight:800;font-size:17px}
 .done h1{font-size:clamp(24px,7.6vw,32px);margin-top:4vh;color:#fff}
 .done .big{font-size:18px;margin:8px 0 0}
 .copy{margin-top:20px;background:#fff;color:var(--ink);border-radius:10px;padding:6px 14px}
@@ -128,7 +129,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 <body>
 
 <main id="home" class="dark" hidden><div class="wrap">
-  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第2版）</small></p>
+  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第3版）</small></p>
   <dl class="state">
     <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
     <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
@@ -192,8 +193,9 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 <!-- お客様の同意書 -->
 <main id="form" class="paper" hidden><form class="wrap" id="cust-form" novalidate autocomplete="off">
   <p class="top"><span>マリンベース TaniYan</span><span id="ver"></span></p>
+  <p class="who2" id="who" hidden></p>
   <div id="doc"></div>
-  <fieldset><legend>ご利用者の記入</legend>
+  <fieldset><legend id="cust-legend">ご利用者の記入</legend>
     <div class="f" data-f="name"><label for="name">利用者氏名</label><input id="name" type="text" maxlength="60"></div>
     <div class="f" data-f="tel"><label for="tel">当日つながる携帯</label><input id="tel" type="tel" inputmode="tel" maxlength="24"></div>
     <div class="f" data-f="addr"><label for="addr">住所</label><input id="addr" type="text" maxlength="120"></div>
@@ -211,6 +213,13 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
   <button type="button" class="btn-hold" data-hold="staff" data-keep-staff>スタッフ用：長押しで店舗入力に戻る</button>
 </form></main>
 
+<main id="next" class="dark done" hidden><div class="wrap">
+  <h1>1人目の方の<br>ご署名が済みました</h1>
+  <p class="big">2艇でのご利用のため、同行者の方にもご署名をお願いしています。<br>この端末を<b>2人目の方</b>にお渡しください。</p>
+  <p class="send ok" id="next-send" role="status">1人目の同意書はこの端末に保存しました。</p>
+  <div class="push"><button type="button" class="btn btn-main" id="go2">2人目の方：同意書を開く</button></div>
+</div></main>
+
 <main id="done" class="dark done" hidden><div class="wrap">
   <h1>ご署名<br>ありがとうございました</h1>
   <p class="big">この画面は控えとして撮影できます。<br>撮影が済んだら、スタッフへお返しください。</p>
@@ -225,7 +234,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
    同意書の文面（草案v2をもとに作成）。画面と保存PDFの両方に使われます。
    文面を変えたら VERSION も必ず変えてください。
    ============================================================ */
-const VERSION = "SUP 2026年12月版（第2版）";
+const VERSION = "SUP 2026年12月版（第3版）";
 const PRICE = 5000;
 const RETURN_BY = "17:00";
 const HANDOVER = "底土海水浴場（マリンベース TaniYan 露店）";
@@ -303,7 +312,7 @@ const getLink = () => load(K.c,null) || load(K.j,null);
 let current="";
 function show(id){
   current=id;
-  for(const s of ["home","set","staff","form","done"]) $(s).hidden = s!==id;
+  for(const s of ["home","set","staff","form","next","done"]) $(s).hidden = s!==id;
   scrollTo(0,0);
   if(id==="home") drawHome();
 }
@@ -537,62 +546,88 @@ function signature(){
 }
 
 /* --- お客様の入力と提出 --- */
-function startCustomer(){
+// 2艇のときは、1人目→2人目の順に1人1通ずつ署名してもらう
+let signer=1, first=null, done=[];
+function startCustomer(n){
+  signer = n || 1; if(signer===1){ first=null; done=[]; }
   $("cust-form").reset(); strokes=[]; active=null;
   document.querySelectorAll("#form .err").forEach(e=>e.remove()); document.querySelectorAll("#form .bad-f").forEach(e=>e.classList.remove("bad-f"));
-  drawDoc(); show("form"); redraw();
+  const two = staff.boats===2;
+  $("who").hidden=!two;
+  $("who").textContent = !two ? "" : signer===1 ? "2艇でのご利用です。まず1人目の方がご署名ください（このあと同行者の方にもご署名いただきます）。" : "2人目（同行者）の方のご署名です。ご自身の内容を入力してください。";
+  $("cust-legend").textContent = two ? (signer===1?"1人目の方の記入":"2人目の方の記入") : "ご利用者の記入";
+  drawDoc(); show("form");
+  if(two && signer===2 && first) $("mate").value=first.name;   // 2人目の同行者は1人目
+  redraw();
 }
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const receiptNo=(s,id)=>"S"+s.date.slice(2).replace(/-/g,"")+"-"+id.slice(0,4).toUpperCase();
 function makeRecord(s,c,sig){
-  const id=newId(), no=receiptNo(s,id);
+  const id=newId(), no=receiptNo(s,id), two=s.boats===2;
+  const role = !two ? "1名で利用" : signer===1 ? "2名で利用の1人目" : "2名で利用の2人目（1人目："+first.no+" "+first.name+"）";
   return {id, form:"sup", version:VERSION, date:s.date, name:c.name, tel:c.tel, signedAt:new Date().toISOString(),
-    checks:CHECKS, agree:AGREE_TEXT, agreement:AGREEMENT.filter(b=>b.x), signature:sig,
+    checks:CHECKS, agree:AGREE_TEXT, agreement:AGREEMENT.filter(b=>b.x), signature:sig, no,
     // PDFでは、署名の直前に利用者の記入内容、署名の後に店舗記入の表を置く（氏名と署名を同じページに収めるため）
-    details:[["受付番号",no],["利用日",dateJa(s.date)],["利用者氏名",c.name],["当日つながる携帯",c.tel],["住所",c.addr],["同行者",c.mate],
+    details:[["受付番号",no],["利用日",dateJa(s.date)],["署名者",role],["利用者氏名",c.name],["当日つながる携帯",c.tel],["住所",c.addr],["同行者",c.mate],
       ["緊急連絡先（同行者以外）",c.eName+"　"+c.eTel],["店舗担当",s.staffName]],
     afterTables:[{title:"【貸出条件（店舗記入）】",rows:condRows(s),head:false},{title:"【貸出品と貸出時の状態（店舗記入）】",rows:itemRows(s),head:true}],
-    sheet:{headers:["受信日時","受付番号","利用日","利用者氏名","携帯","艇数","SUP","合計","貸出","担当","署名日時","版"],
-      row:["@now",no,s.date,c.name,c.tel,String(s.boats),s.sup,String(s.total),s.out,s.staffName,"@signedAt",VERSION]},
-    copy:[["受付番号",no],["利用者",c.name],["利用日",dateJa(s.date)],["貸出",s.out],["返却期限","当日 "+RETURN_BY+" まで"],["艇数・合計",s.boats+"艇　"+yen(s.total)],["店舗電話",s.shopTel],["海の事故・救急","118番・119番"]]};
+    sheet:{headers:["受信日時","受付番号","利用日","利用者氏名","携帯","艇数","署名者","SUP","合計","貸出","担当","署名日時","版"],
+      // 2人目の行には合計を入れない（売上の二重計上を防ぐ）
+      row:["@now",no,s.date,c.name,c.tel,String(s.boats),two?signer+"/2":"1/1",s.sup,(two&&signer===2)?"（1人目に含む）":String(s.total),s.out,s.staffName,"@signedAt",VERSION]}};
 }
-let submitting=false;
+function enqueue(rec){ const q=load(K.q,[]); q.push(rec); const ok=save(K.q,q); if(!ok) memory.push(rec); return ok; }
+// 送信状況の表示（接続していない場合は、はっきりそう伝える）
+async function report(box,ids,stored){
+  const left=()=>ids.filter(id=>queue().some(r=>r.id===id)).length;
+  if(!getLink()){ box.className="send wait"; box.textContent="この端末には保存しましたが、Googleに接続されていないため送信できません。スタッフ：最初の画面の「Googleとの接続設定」で接続すると、自動で送信されます。"; return; }
+  box.className="send"; box.textContent="この端末に保存しました。Googleへ送信しています…（10秒ほどかかります）";
+  await flush(); if(left()) await flush();
+  if(!left()){ box.className="send ok"; box.textContent= ids.length>1 ? "2名分の同意書を保存しました。" : "同意書を保存しました。"; }
+  else{ box.className="send wait"; box.textContent= stored ? "この端末に保存しました。送信できなかった分は、電波がつながると自動で送信します。"+(lastError?"\n（"+lastError+"）":"") : "端末に保存できていません。スタッフへ：送信が終わるまでこの画面を閉じないでください。"; }
+}
+let submitting=false, allStored=true;
+$("go2").onclick=()=>startCustomer(2);
 $("cust-form").addEventListener("submit",async e=>{
   e.preventDefault(); if(submitting) return;
   const c={name:v("name"),tel:telOf("tel"),addr:v("addr"),mate:v("mate"),eName:v("eName"),eTel:telOf("eTel")};
   const digits=t=>t.replace(/\D/g,"");
   const errs=[]; const need=(f,bad,t)=>{ mark(f,bad?t:""); if(bad) errs.push(f); };
-  need("name",!c.name,"氏名を入力してください。");
+  need("name",!c.name || (signer===2 && first && c.name===first.name),"氏名を入力してください。"+(signer===2?"（1人目の方とは別の方がご署名ください）":""));
   need("tel",!telOk(c.tel),"当日つながる携帯番号を入力してください。");
   need("addr",!c.addr,"住所を入力してください。");
   need("mate",!c.mate,"同行者の氏名を入力してください。単独での利用はできません。");
   need("eName",!c.eName || c.eName===c.mate,"緊急連絡先は、同行者以外の方の氏名を入力してください。");
-  need("eTel",!telOk(c.eTel) || digits(c.eTel)===digits(c.tel),"緊急連絡先の電話番号を入力してください（ご本人と別の番号）。");
+  need("eTel",!telOk(c.eTel) || digits(c.eTel)===digits(c.tel) || (signer===2 && first && digits(c.eTel)===digits(first.tel)),"緊急連絡先の電話番号を入力してください（ご本人・同行者と別の番号）。");
   CHECKS.forEach((_,i)=>need("c"+i,!$("c"+i).checked,"内容をご確認のうえ、チェックを入れてください。"));
   need("sig",inkLength()<60,"枠の中に署名してください。");
   if(errs.length) return scrollToFirst(errs);
   submitting=true;
   const rec=makeRecord(staff,c,signature());
-  const q=load(K.q,[]); q.push(rec);
-  const stored=save(K.q,q); if(!stored) memory.push(rec);
-  // 控えの表示
+  const stored=enqueue(rec); allStored = allStored && stored;
+  done.push({id:rec.id,no:rec.no,name:c.name});
+  $("cust-form").reset(); strokes=[];
+  if(staff.boats===2 && signer===1){
+    first={no:rec.no,name:c.name,tel:c.tel};
+    show("next"); submitting=false; flush();
+    return;
+  }
+  // 控え（2名なら2人分）
   const cp=$("copy"); cp.textContent="";
-  rec.copy.forEach(([k,x])=>{ const dv=el("div"); dv.append(el("dt","",k),el("dd","",x)); cp.append(dv); });
-  $("cust-form").reset(); strokes=[]; staff=null;
+  [["受付番号",done.map(d=>d.no).join("／")],["利用者",done.map(d=>d.name).join("／")],["利用日",dateJa(staff.date)],["貸出",staff.out],["返却期限","当日 "+RETURN_BY+" まで"],
+   ["艇数・合計",staff.boats+"艇　"+yen(staff.total)],["店舗電話",staff.shopTel],["海の事故・救急","118番・119番"]]
+   .forEach(([k,x])=>{ const dv=el("div"); dv.append(el("dt","",k),el("dd","",x)); cp.append(dv); });
+  const ids=done.map(d=>d.id), st=allStored;
+  staff=null; first=null; done=[]; allStored=true;
   show("done"); submitting=false;
-  const s=$("send"); s.className="send"; s.textContent="保存しています…";
-  await flush();
-  if(queue().some(r=>r.id===rec.id)) await flush();
-  if(!queue().some(r=>r.id===rec.id)){ s.className="send ok"; s.textContent="同意書を保存しました。"; }
-  else{ s.className="send wait"; s.textContent= stored ? "この端末に保存しました。電波がつながると自動で送信します。" : "端末に保存できていません。スタッフへ：送信が終わるまでこの画面を閉じないでください。"; }
+  report($("send"),ids,st);
 });
 
 /* --- スタッフ用の長押し --- */
 document.querySelectorAll("[data-hold]").forEach(b=>{
   let t; const stop=()=>{ clearTimeout(t); b.classList.remove("holding"); };
   const go=()=>{ stop(); const to=b.dataset.hold;
-    if(to==="staff"){ $("cust-form").reset(); strokes=[]; show("staff"); }   // 店舗入力は残したまま戻る
-    else { $("cust-form").reset(); strokes=[]; staff=null; show(to); } };
+    if(to==="staff"){ $("cust-form").reset(); strokes=[]; if(signer===2){ show("home"); return; } show("staff"); }   // 2人目の途中では1人目が保存済みのため最初の画面へ   // 店舗入力は残したまま戻る
+    else { $("cust-form").reset(); strokes=[]; staff=null; first=null; done=[]; show(to); } };
   b.addEventListener("pointerdown",()=>{ b.classList.add("holding"); t=setTimeout(go,1500); });
   for(const n of ["pointerup","pointerleave","pointercancel"]) b.addEventListener(n,stop);
   b.addEventListener("contextmenu",e=>e.preventDefault());
