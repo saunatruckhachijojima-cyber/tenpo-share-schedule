@@ -129,7 +129,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 <body>
 
 <main id="home" class="dark" hidden><div class="wrap">
-  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第3版）</small></p>
+  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第4版）</small></p>
   <dl class="state">
     <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
     <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
@@ -171,7 +171,6 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
       <div class="f" data-f="out"><label for="out">貸出時刻</label><input id="out" type="time"></div>
     </div>
     <div class="f" data-f="boats"><span class="lab">艇数<small>1艇 5,000円</small></span><div class="seg" id="seg-boats"></div></div>
-    <div class="f" data-f="extra"><label for="extra">追加品（円）<small>なければ0</small></label><input id="extra" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
     <div class="total"><span>合計（税込）</span><span id="sum">5,000円</span></div>
   </fieldset>
 
@@ -234,12 +233,13 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
    同意書の文面（草案v2をもとに作成）。画面と保存PDFの両方に使われます。
    文面を変えたら VERSION も必ず変えてください。
    ============================================================ */
-const VERSION = "SUP 2026年12月版（第3版）";
+const VERSION = "SUP 2026年12月版（第4版）";
 const PRICE = 5000;
 const RETURN_BY = "17:00";
 const HANDOVER = "底土海水浴場（マリンベース TaniYan 露店）";
 const SPOTS = "藍ヶ江漁港、砂っぱ（神湊漁港内）、八重根タイドプール、八重根カヌー揚場、底土カヌー揚場";
 const PSI = 12;
+const TOY_PRICE = 1000;   // 追加遊具（スポンジ製チャンバラ1セット）
 const AGREEMENT = [
   {t:"title", x:"SUPレンタル利用同意書"},
   {t:"lead",  x:"ガイド同行なしのレンタルです。利用者1名につき1通。内容を読み、店舗と確認のうえ署名してください。金額はすべて税込です。"},
@@ -248,7 +248,8 @@ const AGREEMENT = [
   {t:"p", x:"出艇・上陸場所は、当店がおすすめする次の5か所からお選びください："+SPOTS+"。各場所の特徴と注意点は、一緒にお貸しするポスターで確認してください。「確認事項」の4項目も必ずお読みください。"},
   {t:"h", x:"03　事故・中止と返却"},
   {t:"p", x:"転落・漂流・衝突等の危険があります。海の事故は118番、救急は119番へ。安全確保を優先し、位置と人数を伝え、店舗にも速やかに連絡してください。流失品を無理に追わないでください。"},
-  {t:"p", x:"店舗の中止指示に従い、返却が遅れる場合は早めに連絡してください。天候・機材不良等で安全上出艇できない場合は全額返金。出艇後の中止は原因・利用状況に応じて返金を協議します。"},
+  {t:"p", x:"返却期限は当日17:00です。17:00を過ぎても戻らず、携帯にも連絡がつかない場合、当店は念のため118番（海上保安庁）・警察へ通報し、捜索を依頼します。遅れそうなときは必ず早めに連絡してください。"},
+  {t:"p", x:"店舗の中止指示に従ってください。天候・機材不良等で安全上出艇できない場合は全額返金。出艇後の中止は原因・利用状況に応じて返金を協議します。"},
   {t:"p", x:"当店は機材を点検し、取扱方法と利用条件を説明します。当店の責任による損害は法令に従い対応します。"},
   {t:"h", x:"04　貸出・返却時に双方で確認すること"},
   {t:"p", x:"貸出前と返却時に、数量・作動・傷・付属品を一緒に確認し、機材を撮影します。貸出時の状態は「貸出品」欄のとおりです。"},
@@ -278,7 +279,7 @@ const AGREEMENT = [
 const CHECKS = [
   "出艇・上陸はおすすめの5か所から選び、ポスターで特徴と注意点を確認します。湾外、航路、船の出入口、海水浴場の遊泳区域、立入禁止区域には入りません。",
   "利用は18歳以上で、自力で再乗艇・方向転換・帰着ができる経験者に限ります。単独行動、二人乗り、第三者への又貸し・交代、飲酒後や体調不良時の利用は禁止です。",
-  "現地から出艇前に店舗へ連絡し、確認が取れなければ出艇しません。店舗の確認後も、沖向きの風、強風、うねり、雷、視界不良など危険があれば中止し、上陸後も連絡します。",
+  "現地から出艇前に店舗へ連絡し、確認が取れなければ出艇しません。店舗の確認後も、沖向きの風、強風、うねり、雷、視界不良など危険があれば中止し、上陸後も連絡します。返却期限の17:00を過ぎても戻らず連絡も取れない場合は、店舗が安全確認のため118番（海上保安庁）・警察へ通報し、捜索を依頼することに同意します。",
   "使用中は体に合うライフジャケット（着用必須）とリーシュを正しく装着し、防水した携帯電話と笛を身につけます。定員・耐荷重を守り、他の利用者や船、岩場から十分に離れます。",
   "利用条件と弁償の範囲・算定方法、参考価格について説明を受け、貸出時の状態を確認し、同意します。"
 ];
@@ -287,10 +288,10 @@ const AGREE_TEXT = "私は以上の内容を確認・理解したうえで同意
 const ITEMS = [
   {k:"sup",  n:"SUP本体", opts:["ピンク","イエロー","両方"], state:true},
   {k:"fin",  n:"フィン・固定具", opts:["ピンク","イエロー","両方"], state:true},
-  {k:"pad",  n:"パドル・接続部", opts:["1本","2本"], state:true},
+  {k:"pad",  n:"パドル・接続部", opts:["1本","2本"], state:false},   // 傷は記録しない（紛失・破損は06のとおり）
   {k:"leash",n:"リーシュ・ベルト", opts:["1","2","3","4"], state:true},
   {k:"pump", n:"電動ポンプ", opts:["1台","2台"], state:false},
-  {k:"toy",  n:"追加遊具（チャンバラ用1セット）", opts:["無し","有り"], state:false}
+  {k:"toy",  n:"追加遊具（スポンジ製チャンバラ1セット・1,000円）", opts:["無し","有り"], state:false}
 ];
 /* ===================== 文面ここまで ===================== */
 
@@ -423,7 +424,7 @@ ITEMS.forEach(it=>{
 });
 const keepFields = () => [...document.querySelectorAll("#staff [data-keep]")];
 const boatsN = () => pick("boats")==="2艇" ? 2 : pick("boats")==="1艇" ? 1 : NaN;
-function extraN(){ const t=String($("extra").value).trim(); if(t==="") return 0; const n=Number(t); return Number.isInteger(n)?n:NaN; }
+const extraN = () => pick("id-toy")==="有り" ? TOY_PRICE : 0;
 function drawSum(){ const b=boatsN(), x=extraN(); $("sum").textContent = (b>=1 && x>=0) ? yen(b*PRICE+x) : "—"; }
 // 艇数とSUP・フィン・パドルを連動させる
 function syncBoats(){
@@ -435,7 +436,7 @@ function syncBoats(){
   drawSum();
 }
 $("seg-boats").addEventListener("change",()=>{ mark("boats",""); syncBoats(); });
-$("extra").addEventListener("input",drawSum);
+$("items").addEventListener("change",e=>{ if(e.target.name==="id-toy") drawSum(); });
 document.querySelector('[data-f="it-sup"]').addEventListener("change",e=>{ if(e.target.name==="id-sup" && pick("id-sup")) setPick("id-fin",pick("id-sup")); });
 $("items").addEventListener("change",e=>{ const b=e.target.closest("[data-f]"); if(b) mark(b.dataset.f,""); });
 let staff=null;   // 店舗が入れた内容
@@ -444,7 +445,7 @@ function startStaff(){
   const d=load(K.d,{});
   for(const i of keepFields()) i.value = d[i.id] ?? (i.id==="staffName" ? "谷口" : i.id==="stopWay" ? "携帯へ電話" : "");
   $("keep").open = !keepFields().every(i=>i.value.trim());
-  $("date").value=today(); $("out").value=nowTime(); $("extra").value=0;
+  $("date").value=today(); $("out").value=nowTime();
   setPick("boats","1艇"); setPick("id-pump","1台"); setPick("id-toy","無し");
   ITEMS.filter(it=>it.state).forEach(it=>{ setPick("st-"+it.k,"目立つ傷なし"); $("nt-"+it.k).parentElement.hidden=true; });
   syncBoats();
@@ -458,7 +459,6 @@ $("staff-form").addEventListener("submit",e=>{
   need("date",!$("date").value,"利用日を選んでください。");
   need("out",!$("out").value || $("out").value>=RETURN_BY,"貸出時刻を入れてください（17:00より前）。");
   need("boats",!(boatsN()>=1),"艇数を選んでください。");
-  need("extra",!(extraN()>=0),"追加品の金額を0以上の整数で入れてください。");
   ITEMS.forEach(it=>{
     let t="";
     if(!pick("id-"+it.k)) t="選んでください。";
@@ -483,7 +483,7 @@ $("staff-form").addEventListener("submit",e=>{
 const dateJa = s => { const [y,m,d]=s.split("-").map(Number); return y+"年"+m+"月"+d+"日"; };
 function condRows(s){ return [
   ["利用日",dateJa(s.date)],["貸出",s.out],["返却期限","当日 "+RETURN_BY+" まで（終日貸出）"],["受渡・返却場所",HANDOVER],["店舗電話",s.shopTel],
-  ["料金","1艇 5,000円 × "+s.boats+"艇 ＋ 追加品 "+yen(s.extra)+" ＝ 合計 "+yen(s.total)],
+  ["料金","1艇 5,000円 × "+s.boats+"艇"+(s.extra?" ＋ チャンバラ "+yen(s.extra):"")+" ＝ 合計 "+yen(s.total)],
   ["出艇・上陸場所","おすすめの5か所からお客様が選択（ポスター参照）"],["ライフジャケット","着用必須（お持ちでない方は別途レンタル）"],
   ["指定空気圧",PSI+" PSI"],["店舗からの中止連絡方法",s.stopWay]
 ]; }
