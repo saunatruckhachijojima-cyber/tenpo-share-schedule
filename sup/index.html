@@ -84,6 +84,18 @@ legend{font-size:20px;font-weight:800;padding:0;margin-bottom:6px;color:var(--na
 .item b span{font-weight:400;font-size:13px;color:var(--sub)}
 .item .row{margin-top:2px}.item .f{margin-top:6px}
 .item .f input{height:48px;font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.seg label{flex:1 1 0;min-width:64px;cursor:pointer;position:relative}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:12px 6px;border:2px solid #7d8a97;border-radius:10px;font-weight:700;background:#fff;min-height:50px}
+.seg input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+.seg input:disabled+span{opacity:.35}
+.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.bad-f .seg span{border-color:var(--red)}
+.item .seg{margin-top:4px}.item .sub{font-size:13px;color:var(--sub);font-weight:700;margin-top:10px}
+.item .f{margin-top:8px}
+details.keep{margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:4px 12px 12px}
+details.keep summary{color:var(--navy);font-weight:800;font-size:17px}
 .total{margin-top:16px;padding:14px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;display:flex;justify-content:space-between}
 .chk{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:15px 14px;margin-top:10px;font-weight:600;line-height:1.6;cursor:pointer}
 .chk input{flex:none;width:30px;height:30px;margin:0;accent-color:var(--ok)}
@@ -116,7 +128,7 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 <body>
 
 <main id="home" class="dark" hidden><div class="wrap">
-  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第1版）</small></p>
+  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第2版）</small></p>
   <dl class="state">
     <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
     <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
@@ -149,44 +161,30 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
 <!-- 店舗入力 -->
 <main id="staff" class="paper" hidden><form class="wrap" id="staff-form" novalidate autocomplete="off">
   <p class="top"><span>店舗が入力</span><span>入力したらお客様に渡します</span></p>
-  <h1>貸出条件の入力</h1>
-  <p class="lead">場所・電話・空気圧などは、前回の入力が残ります。</p>
+  <h1>貸出の入力</h1>
+  <p class="lead">返却は当日17:00まで、受渡しは底土の露店で固定です。</p>
 
   <fieldset><legend>貸出条件</legend>
-    <div class="f" data-f="date"><label for="date">利用日</label><input id="date" type="date"></div>
-    <div class="row3">
-      <div class="f" data-f="out"><label for="out">貸出</label><input id="out" type="time"></div>
-      <div class="f" data-f="land"><label for="land">上陸予定</label><input id="land" type="time"></div>
-      <div class="f" data-f="due"><label for="due">返却期限</label><input id="due" type="time"></div>
-    </div>
-    <div class="f" data-f="place"><label for="place">受渡・返却場所</label><input id="place" type="text" maxlength="60" data-keep></div>
-    <div class="f" data-f="shopTel"><label for="shopTel">店舗電話</label><input id="shopTel" type="tel" inputmode="tel" maxlength="24" data-keep></div>
     <div class="row">
-      <div class="f" data-f="boats"><label for="boats">艇数<small>1艇 5,000円</small></label><input id="boats" type="number" inputmode="numeric" min="1" max="20" step="1" value="1"></div>
-      <div class="f" data-f="extra"><label for="extra">追加品（円）<small>なければ0</small></label><input id="extra" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      <div class="f" data-f="date"><label for="date">利用日</label><input id="date" type="date"></div>
+      <div class="f" data-f="out"><label for="out">貸出時刻</label><input id="out" type="time"></div>
     </div>
+    <div class="f" data-f="boats"><span class="lab">艇数<small>1艇 5,000円</small></span><div class="seg" id="seg-boats"></div></div>
+    <div class="f" data-f="extra"><label for="extra">追加品（円）<small>なければ0</small></label><input id="extra" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
     <div class="total"><span>合計（税込）</span><span id="sum">5,000円</span></div>
   </fieldset>
 
-  <fieldset><legend>利用区域・出艇の条件</legend>
-    <div class="f" data-f="launch"><label for="launch">出艇・上陸場所</label><input id="launch" type="text" maxlength="60" data-keep></div>
-    <div class="f" data-f="area"><label for="area">利用範囲の目印／添付地図番号</label><input id="area" type="text" maxlength="80" data-keep></div>
-    <div class="f" data-f="checkWay"><label for="checkWay">当日の出艇確認方法</label><input id="checkWay" type="text" maxlength="60" placeholder="例：出艇前に店舗へ電話" data-keep></div>
-    <div class="f" data-f="stopWay"><label for="stopWay">店舗からの中止連絡方法</label><input id="stopWay" type="text" maxlength="60" placeholder="例：携帯へ電話" data-keep></div>
-  </fieldset>
-
   <fieldset><legend>貸出品と貸出時の状態</legend>
-    <p class="small" style="margin:0">お客様と一緒に確認・撮影してから入力します。貸さない物は空欄のままにします。</p>
+    <p class="small" style="margin:0">お客様と一緒に確認・撮影してから選びます。</p>
     <div id="items"></div>
-    <datalist id="states"><option value="目立つ傷なし"><option value="作動確認済み・傷なし"><option value="小傷あり（写真参照）"></datalist>
-    <div class="row">
-      <div class="f" data-f="psi"><label for="psi">指定空気圧（PSI）</label><input id="psi" type="text" inputmode="decimal" maxlength="10" data-keep></div>
-      <div class="f" data-f="load"><label for="load">耐荷重（kg）</label><input id="load" type="text" inputmode="decimal" maxlength="10" data-keep></div>
-    </div>
-    <div class="f" data-f="photo"><label for="photo">写真番号／既存傷の補足<small>任意</small></label><input id="photo" type="text" maxlength="120"></div>
+    <div class="f" data-f="photo"><label for="photo">写真番号／補足<small>任意</small></label><input id="photo" type="text" maxlength="120"></div>
   </fieldset>
 
-  <div class="f" data-f="staffName"><label for="staffName">店舗担当</label><input id="staffName" type="text" maxlength="30" data-keep></div>
+  <details class="keep" id="keep"><summary>店舗情報（前回の内容のまま）</summary>
+    <div class="f" data-f="shopTel"><label for="shopTel">店舗電話</label><input id="shopTel" type="tel" inputmode="tel" maxlength="24" data-keep></div>
+    <div class="f" data-f="stopWay"><label for="stopWay">店舗からの中止連絡方法</label><input id="stopWay" type="text" maxlength="60" placeholder="例：携帯へ電話" data-keep></div>
+    <div class="f" data-f="staffName"><label for="staffName">店舗担当</label><input id="staffName" type="text" maxlength="30" data-keep></div>
+  </details>
   <button class="btn btn-teal" type="submit">お客様に渡す</button>
   <button type="button" class="btn-hold" data-hold="home">長押しで入力をやめて戻る</button>
 </form></main>
@@ -227,14 +225,18 @@ canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-rad
    同意書の文面（草案v2をもとに作成）。画面と保存PDFの両方に使われます。
    文面を変えたら VERSION も必ず変えてください。
    ============================================================ */
-const VERSION = "SUP 2026年12月版";
+const VERSION = "SUP 2026年12月版（第2版）";
 const PRICE = 5000;
+const RETURN_BY = "17:00";
+const HANDOVER = "底土海水浴場（マリンベース TaniYan 露店）";
+const SPOTS = "藍ヶ江漁港、砂っぱ（神湊漁港内）、八重根タイドプール、八重根カヌー揚場、底土カヌー揚場";
+const PSI = 12;
 const AGREEMENT = [
   {t:"title", x:"SUPレンタル利用同意書"},
   {t:"lead",  x:"ガイド同行なしのレンタルです。利用者1名につき1通。内容を読み、店舗と確認のうえ署名してください。金額はすべて税込です。"},
   {t:"cond"},
   {t:"h", x:"02　利用区域・出艇の条件"},
-  {t:"p", x:"出艇・上陸場所、利用範囲、出艇確認と中止連絡の方法は「貸出条件」欄のとおりです。「確認事項」の4項目も必ずお読みください。"},
+  {t:"p", x:"出艇・上陸場所は、当店がおすすめする次の5か所からお選びください："+SPOTS+"。各場所の特徴と注意点は、一緒にお貸しするポスターで確認してください。「確認事項」の4項目も必ずお読みください。"},
   {t:"h", x:"03　事故・中止と返却"},
   {t:"p", x:"転落・漂流・衝突等の危険があります。海の事故は118番、救急は119番へ。安全確保を優先し、位置と人数を伝え、店舗にも速やかに連絡してください。流失品を無理に追わないでください。"},
   {t:"p", x:"店舗の中止指示に従い、返却が遅れる場合は早めに連絡してください。天候・機材不良等で安全上出艇できない場合は全額返金。出艇後の中止は原因・利用状況に応じて返金を協議します。"},
@@ -243,7 +245,7 @@ const AGREEMENT = [
   {t:"p", x:"貸出前と返却時に、数量・作動・傷・付属品を一緒に確認し、機材を撮影します。貸出時の状態は「貸出品」欄のとおりです。"},
   {t:"items"},
   {t:"h", x:"05　運搬・使用上の注意"},
-  {t:"p", x:"車内で固定し、引きずり、岩場への乗り上げ、過加圧、炎天下や高温の車内への放置を避けます。ポンプは水や砂を避け、説明どおりに使用します。破損・空気漏れ・紛失・盗難時は使用を中止し、安全を確保して店舗に連絡します。無断修理や廃棄はせず、破損部品も返却します。盗難は警察へ届けます。"},
+  {t:"p", x:"車内で固定し、引きずり、岩場への乗り上げ、過加圧、炎天下や高温の車内への放置を避けます。空気は指定空気圧の"+PSI+"PSIで入れます（電動ポンプは電源ボタンを2回押すと"+PSI+"PSIで自動停止します）。ポンプは水や砂を避け、説明どおりに使用します。破損・空気漏れ・紛失・盗難時は使用を中止し、安全を確保して店舗に連絡します。無断修理や廃棄はせず、破損部品も返却します。盗難は警察へ届けます。"},
   {t:"h", x:"06　破損・紛失等の弁償"},
   {t:"p", x:"貸出から返却まで、運搬・保管中を含め、利用者の故意・過失によって生じた損害は、その責任の範囲でご負担いただきます。通常使用による擦れ・経年劣化、既存の傷、機材の不具合など、利用者に責任のない損害は対象外です。盗難・流失も管理状況や発生原因を確認し、一律には請求しません。"},
   {t:"table", x:[
@@ -265,23 +267,21 @@ const AGREEMENT = [
   {t:"p", x:"控えは、署名後に表示される画面を撮影していただくか、お申し出によりPDFでお渡しします。個人情報は貸出管理、緊急連絡、事故・精算対応に利用します。"}
 ];
 const CHECKS = [
-  "店舗と地図で範囲を確認し、指定した湾内だけで利用します。底土海水浴場、湾外、航路、船の出入口、遊泳区域、立入禁止区域には入りません。場所を無断で変更しません。",
+  "出艇・上陸はおすすめの5か所から選び、ポスターで特徴と注意点を確認します。湾外、航路、船の出入口、海水浴場の遊泳区域、立入禁止区域には入りません。",
   "利用は18歳以上で、自力で再乗艇・方向転換・帰着ができる経験者に限ります。単独行動、二人乗り、第三者への又貸し・交代、飲酒後や体調不良時の利用は禁止です。",
   "現地から出艇前に店舗へ連絡し、確認が取れなければ出艇しません。店舗の確認後も、沖向きの風、強風、うねり、雷、視界不良など危険があれば中止し、上陸後も連絡します。",
-  "使用中は体に合うライフジャケットとリーシュを正しく装着し、防水した携帯電話と笛を身につけます。定員・耐荷重を守り、他の利用者や船、岩場から十分に離れます。",
+  "使用中は体に合うライフジャケット（着用必須）とリーシュを正しく装着し、防水した携帯電話と笛を身につけます。定員・耐荷重を守り、他の利用者や船、岩場から十分に離れます。",
   "利用条件と弁償の範囲・算定方法、参考価格について説明を受け、貸出時の状態を確認し、同意します。"
 ];
 const AGREE_TEXT = "私は以上の内容を確認・理解したうえで同意し、ガイド同行なしでSUPをレンタルします。";
 // 貸出品（must: 必ず入力する物）
 const ITEMS = [
-  {k:"sup",  n:"SUP本体・バルブ", must:true},
-  {k:"fin",  n:"フィン・固定具", must:true},
-  {k:"pad",  n:"パドル・接続部", must:true},
-  {k:"leash",n:"リーシュ・ベルト", must:true},
-  {k:"lj",   n:"ライフジャケット・笛", must:true},
-  {k:"pump", n:"電動ポンプ・ホース・電源類"},
-  {k:"bag",  n:"収納バッグ・その他"},
-  {k:"toy",  n:"追加遊具（本数）"}
+  {k:"sup",  n:"SUP本体", opts:["ピンク","イエロー","両方"], state:true},
+  {k:"fin",  n:"フィン・固定具", opts:["ピンク","イエロー","両方"], state:true},
+  {k:"pad",  n:"パドル・接続部", opts:["1本","2本"], state:true},
+  {k:"leash",n:"リーシュ・ベルト", opts:["1","2","3","4"], state:true},
+  {k:"pump", n:"電動ポンプ", opts:["1台","2台"], state:false},
+  {k:"toy",  n:"追加遊具（チャンバラ用1セット）", opts:["無し","有り"], state:false}
 ];
 /* ===================== 文面ここまで ===================== */
 
@@ -395,26 +395,50 @@ const nowTime = () => { const d=new Date(); return pad2(d.getHours())+":"+pad2(d
 function scrollToFirst(errs){ document.querySelector(`[data-f="${errs[0]}"]`).scrollIntoView({block:"center"}); }
 
 /* --- 店舗入力 --- */
+// タブ（選択式ボタン）
+function seg(box,name,opts){ box.textContent=""; opts.forEach(o=>{ const l=el("label"), i=el("input"); i.type="radio"; i.name=name; i.value=o; l.append(i,el("span","",o)); box.append(l); }); }
+const pick = name => (document.querySelector(`input[name="${name}"]:checked`)||{}).value || "";
+function setPick(name,val){ document.querySelectorAll(`input[name="${name}"]`).forEach(i=>i.checked = i.value===val); }
+seg($("seg-boats"),"boats",["1艇","2艇"]);
 ITEMS.forEach(it=>{
   const box=el("div","item"); box.dataset.f="it-"+it.k;
-  const b=el("b","",it.n); if(!it.must) b.append(el("span",""," （任意）")); box.append(b);
-  const row=el("div","row");
-  const a=el("div","f"); a.append(el("label","","識別番号・数量")); const ia=el("input"); ia.id="id-"+it.k; ia.maxLength=40; ia.dataset.keep=""; a.append(ia);
-  const c=el("div","f"); c.append(el("label","","貸出時の傷・状態")); const ic=el("input"); ic.id="st-"+it.k; ic.maxLength=80; ic.setAttribute("list","states"); c.append(ic);
-  a.querySelector("label").htmlFor=ia.id; c.querySelector("label").htmlFor=ic.id;
-  row.append(a,c); box.append(row); $("items").append(box);
+  box.append(el("b","",it.n));
+  const a=el("div","seg"); seg(a,"id-"+it.k,it.opts); box.append(a);
+  if(it.state){
+    box.append(el("p","sub","貸出時の状態"));
+    const b=el("div","seg"); seg(b,"st-"+it.k,["目立つ傷なし","傷あり"]); box.append(b);
+    const f=el("div","f"); f.hidden=true; const lb=el("label","","傷の場所・写真番号"); const t=el("input"); t.id="nt-"+it.k; t.maxLength=80; lb.htmlFor=t.id; f.append(lb,t); box.append(f);
+    b.addEventListener("change",()=>{ f.hidden = pick("st-"+it.k)!=="傷あり"; });
+  }
+  $("items").append(box);
 });
 const keepFields = () => [...document.querySelectorAll("#staff [data-keep]")];
-function boatsN(){ const n=Number($("boats").value); return Number.isInteger(n)?n:NaN; }
+const boatsN = () => pick("boats")==="2艇" ? 2 : pick("boats")==="1艇" ? 1 : NaN;
 function extraN(){ const t=String($("extra").value).trim(); if(t==="") return 0; const n=Number(t); return Number.isInteger(n)?n:NaN; }
 function drawSum(){ const b=boatsN(), x=extraN(); $("sum").textContent = (b>=1 && x>=0) ? yen(b*PRICE+x) : "—"; }
-$("boats").addEventListener("input",drawSum); $("extra").addEventListener("input",drawSum);
+// 艇数とSUP・フィン・パドルを連動させる
+function syncBoats(){
+  const n=boatsN();
+  document.querySelectorAll('input[name="id-sup"],input[name="id-fin"]').forEach(i=>{ i.disabled = n===2 ? i.value!=="両方" : n===1 ? i.value==="両方" : false; });
+  if(n===2){ setPick("id-sup","両方"); setPick("id-fin","両方"); setPick("id-pad","2本"); }
+  if(n===1){ if(pick("id-sup")==="両方") setPick("id-sup",""); if(pick("id-fin")==="両方") setPick("id-fin",""); setPick("id-pad","1本"); }
+  if(n) setPick("id-leash",String(n));   // リーシュは艇数に合わせる（あとから変更できる）
+  drawSum();
+}
+$("seg-boats").addEventListener("change",()=>{ mark("boats",""); syncBoats(); });
+$("extra").addEventListener("input",drawSum);
+document.querySelector('[data-f="it-sup"]').addEventListener("change",e=>{ if(e.target.name==="id-sup" && pick("id-sup")) setPick("id-fin",pick("id-sup")); });
+$("items").addEventListener("change",e=>{ const b=e.target.closest("[data-f]"); if(b) mark(b.dataset.f,""); });
 let staff=null;   // 店舗が入れた内容
 function startStaff(){
   $("staff-form").reset();
   const d=load(K.d,{});
-  for(const i of keepFields()) i.value = d[i.id] ?? (i.id==="staffName" ? "谷口" : "");
-  $("date").value=today(); $("out").value=nowTime(); $("boats").value=1; $("extra").value=0; drawSum();
+  for(const i of keepFields()) i.value = d[i.id] ?? (i.id==="staffName" ? "谷口" : i.id==="stopWay" ? "携帯へ電話" : "");
+  $("keep").open = !keepFields().every(i=>i.value.trim());
+  $("date").value=today(); $("out").value=nowTime(); $("extra").value=0;
+  setPick("boats","1艇"); setPick("id-pump","1台"); setPick("id-toy","無し");
+  ITEMS.filter(it=>it.state).forEach(it=>{ setPick("st-"+it.k,"目立つ傷なし"); $("nt-"+it.k).parentElement.hidden=true; });
+  syncBoats();
   document.querySelectorAll("#staff .err").forEach(e=>e.remove()); document.querySelectorAll("#staff .bad-f").forEach(e=>e.classList.remove("bad-f"));
   show("staff");
 }
@@ -423,44 +447,38 @@ $("staff-form").addEventListener("submit",e=>{
   e.preventDefault();
   const errs=[]; const need=(f,bad,t)=>{ mark(f,bad?t:""); if(bad) errs.push(f); };
   need("date",!$("date").value,"利用日を選んでください。");
-  need("out",!$("out").value,"貸出時刻を入れてください。");
-  need("land",!$("land").value,"上陸予定を入れてください。");
-  need("due",!$("due").value || ($("out").value && $("due").value<=$("out").value),"返却期限を入れてください（貸出より後の時刻）。");
-  need("place",!v("place"),"受渡・返却場所を入れてください。");
-  need("shopTel",!telOk(telOf("shopTel")),"店舗電話を市外局番から入れてください。");
-  need("boats",!(boatsN()>=1 && boatsN()<=20),"艇数を1以上で入れてください。");
+  need("out",!$("out").value || $("out").value>=RETURN_BY,"貸出時刻を入れてください（17:00より前）。");
+  need("boats",!(boatsN()>=1),"艇数を選んでください。");
   need("extra",!(extraN()>=0),"追加品の金額を0以上の整数で入れてください。");
-  need("launch",!v("launch"),"出艇・上陸場所を入れてください。");
-  need("area",!v("area"),"利用範囲の目印か地図番号を入れてください。");
-  need("checkWay",!v("checkWay"),"出艇確認の方法を入れてください。");
-  need("stopWay",!v("stopWay"),"中止連絡の方法を入れてください。");
   ITEMS.forEach(it=>{
-    const id=v("id-"+it.k), st=v("st-"+it.k);
-    if(it.must && !id) need("it-"+it.k,true,"識別番号か数量を入れてください。");
-    else need("it-"+it.k, !!id && !st, "貸出時の状態を入れてください（傷がなければ「目立つ傷なし」）。");
-    if(!id && st) need("it-"+it.k,true,"状態を書く場合は識別番号・数量も入れてください。");
+    let t="";
+    if(!pick("id-"+it.k)) t="選んでください。";
+    else if(it.state && pick("st-"+it.k)==="傷あり" && !v("nt-"+it.k)) t="傷の場所か写真番号を入れてください。";
+    need("it-"+it.k,!!t,t);
   });
-  need("psi",!v("psi"),"指定空気圧を入れてください。");
-  need("load",!v("load"),"耐荷重を入れてください。");
+  const n=boatsN();
+  if(n===2 && pick("id-sup")!=="両方") need("it-sup",true,"2艇の場合は「両方」です。");
+  need("shopTel",!telOk(telOf("shopTel")),"店舗電話を市外局番から入れてください。");
+  need("stopWay",!v("stopWay"),"中止連絡の方法を入れてください。");
   need("staffName",!v("staffName"),"店舗担当を入れてください。");
+  if(errs.some(f=>["shopTel","stopWay","staffName"].includes(f))) $("keep").open=true;
   if(errs.length) return scrollToFirst(errs);
   const d={}; for(const i of keepFields()) d[i.id]=i.value.trim(); save(K.d,d);
-  const boats=boatsN(), extra=extraN();
-  staff={date:$("date").value,out:$("out").value,land:$("land").value,due:$("due").value,place:v("place"),shopTel:telOf("shopTel"),
-    boats,extra,total:boats*PRICE+extra,launch:v("launch"),area:v("area"),checkWay:v("checkWay"),stopWay:v("stopWay"),
-    items:ITEMS.filter(it=>v("id-"+it.k)).map(it=>[it.n,v("id-"+it.k),v("st-"+it.k)]),
-    psi:v("psi"),load:v("load"),photo:v("photo"),staffName:v("staffName")};
+  const extra=extraN();
+  staff={date:$("date").value,out:$("out").value,shopTel:telOf("shopTel"),boats:n,extra,total:n*PRICE+extra,
+    sup:pick("id-sup"),stopWay:v("stopWay"),photo:v("photo"),staffName:v("staffName"),
+    items:ITEMS.filter(it=>!(it.k==="toy" && pick("id-toy")==="無し")).map(it=>[it.n,pick("id-"+it.k),
+      it.state ? (pick("st-"+it.k)==="傷あり" ? "傷あり："+v("nt-"+it.k) : "目立つ傷なし") : "—"])};
   startCustomer();
 });
 const dateJa = s => { const [y,m,d]=s.split("-").map(Number); return y+"年"+m+"月"+d+"日"; };
 function condRows(s){ return [
-  ["利用日",dateJa(s.date)],["貸出",s.out],["上陸予定",s.land],["返却期限",s.due],
-  ["受渡・返却場所",s.place],["店舗電話",s.shopTel],
+  ["利用日",dateJa(s.date)],["貸出",s.out],["返却期限","当日 "+RETURN_BY+" まで（終日貸出）"],["受渡・返却場所",HANDOVER],["店舗電話",s.shopTel],
   ["料金","1艇 5,000円 × "+s.boats+"艇 ＋ 追加品 "+yen(s.extra)+" ＝ 合計 "+yen(s.total)],
-  ["出艇・上陸場所",s.launch],["利用範囲の目印／地図番号",s.area],["当日の出艇確認方法",s.checkWay],["店舗からの中止連絡方法",s.stopWay]
+  ["出艇・上陸場所","おすすめの5か所からお客様が選択（ポスター参照）"],["ライフジャケット","着用必須（お持ちでない方は別途レンタル）"],
+  ["指定空気圧",PSI+" PSI"],["店舗からの中止連絡方法",s.stopWay]
 ]; }
-function itemRows(s){ return [["貸出品","識別番号・数量","貸出時の傷・状態"]].concat(s.items).concat([
-  ["指定空気圧・耐荷重","—",s.psi+" PSI ／ "+s.load+" kg"]]).concat(s.photo?[["写真番号／補足","—",s.photo]]:[]); }
+function itemRows(s){ return [["貸出品","色・数量","貸出時の傷・状態"]].concat(s.items).concat(s.photo?[["写真番号／補足","—",s.photo]]:[]); }
 
 /* --- 文面の表示 --- */
 function kvTable(rows){ const t=el("table"); rows.forEach(([k,x])=>{ const tr=el("tr"); tr.append(el("td","k",k),el("td","",x)); t.append(tr); }); return t; }
@@ -534,9 +552,9 @@ function makeRecord(s,c,sig){
     details:[["受付番号",no],["利用日",dateJa(s.date)],["利用者氏名",c.name],["当日つながる携帯",c.tel],["住所",c.addr],["同行者",c.mate],
       ["緊急連絡先（同行者以外）",c.eName+"　"+c.eTel],["店舗担当",s.staffName]],
     afterTables:[{title:"【貸出条件（店舗記入）】",rows:condRows(s),head:false},{title:"【貸出品と貸出時の状態（店舗記入）】",rows:itemRows(s),head:true}],
-    sheet:{headers:["受信日時","受付番号","利用日","利用者氏名","携帯","艇数","合計","貸出","上陸予定","返却期限","出艇・上陸場所","担当","署名日時","版"],
-      row:["@now",no,s.date,c.name,c.tel,String(s.boats),String(s.total),s.out,s.land,s.due,s.launch,s.staffName,"@signedAt",VERSION]},
-    copy:[["受付番号",no],["利用者",c.name],["利用日",dateJa(s.date)],["貸出・上陸予定",s.out+"／"+s.land],["返却期限",s.due],["艇数・合計",s.boats+"艇　"+yen(s.total)],["店舗電話",s.shopTel],["海の事故・救急","118番・119番"]]};
+    sheet:{headers:["受信日時","受付番号","利用日","利用者氏名","携帯","艇数","SUP","合計","貸出","担当","署名日時","版"],
+      row:["@now",no,s.date,c.name,c.tel,String(s.boats),s.sup,String(s.total),s.out,s.staffName,"@signedAt",VERSION]},
+    copy:[["受付番号",no],["利用者",c.name],["利用日",dateJa(s.date)],["貸出",s.out],["返却期限","当日 "+RETURN_BY+" まで"],["艇数・合計",s.boats+"艇　"+yen(s.total)],["店舗電話",s.shopTel],["海の事故・救急","118番・119番"]]};
 }
 let submitting=false;
 $("cust-form").addEventListener("submit",async e=>{
