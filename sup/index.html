@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#143552">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="SUP同意書">
+<title>SUPレンタル 利用同意書</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#143552; --navy2:#21496b; --teal:#0d7c78; --tealbg:#e9f5f4; --ink:#16202a; --sub:#55606b;
+  --line:#b7c2cc; --pale:#eef3f6; --red:#a81616; --redbg:#fff0ef; --ok:#17663c; --gold:#f2c14e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:#fff;line-height:1.75;font-size:16px;
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+h1,h2,.lead,.err{word-break:auto-phrase}
+
+/* スタッフ画面・完了画面（紺） */
+.dark{min-height:100vh;min-height:100dvh;background:var(--navy);color:#fff;
+  padding:calc(28px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));display:flex}
+.dark .wrap{width:100%;display:flex;flex-direction:column}
+.brand{font-size:34px;font-weight:800;letter-spacing:.02em;line-height:1.2;margin:0}
+.brand small{display:block;font-size:17px;font-weight:600;letter-spacing:0;margin-top:8px;color:#d3e0ea}
+.state{margin:26px 0;border-top:1px solid #45627e}
+.state div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #45627e}
+.state dt{color:#d3e0ea}.state dd{margin:0;font-weight:700;text-align:right}
+.state .bad{color:#ffd37a}
+.push{margin-top:auto}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:18px;font-weight:800;font-size:19px;min-height:60px}
+.btn-main{background:#3fc1b5;color:#062523}
+.btn-line{background:transparent;color:#fff;border:2px solid #7e95ad;font-size:16px;min-height:52px;padding:12px;margin-top:12px}
+.note{font-size:14px;color:#d3e0ea;margin:12px 0 0}
+.set label{display:block;font-weight:700;margin-top:20px}
+.set input{width:100%;padding:14px;border-radius:8px;border:2px solid #7e95ad;background:#fff;color:var(--ink);font-size:16px;margin-top:6px}
+.msg{margin:22px 0 14px;padding:14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;white-space:pre-line}
+.msg.bad{background:#ffe2a3;color:#33270a}.msg.good{background:#17663c;color:#fff}
+details{margin-top:22px}summary{color:#d3e0ea;padding:8px 0;cursor:pointer}
+
+/* 白い画面（店舗入力・同意書） */
+.paper{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--teal);font-weight:700;margin:calc(14px + env(safe-area-inset-top)) 0 12px}
+h1{font-size:24px;line-height:1.4;margin:0;color:var(--navy)}
+.lead{color:var(--sub);margin:6px 0 18px;font-size:15px}
+h2{font-size:19px;line-height:1.45;margin:32px 0 8px;color:var(--teal)}
+#doc p{margin:8px 0}
+#doc ul{margin:0;padding-left:1.4em}
+#doc li{margin:7px 0}
+.strong{font-weight:700;border-left:6px solid var(--red);background:var(--redbg);padding:12px 14px}
+.small{font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border:1px solid #8a96a3;padding:9px 10px;text-align:left;vertical-align:top;font-size:15px}
+th{background:var(--navy);color:#fff}
+td.k{background:var(--pale);font-weight:700;width:38%}
+td.money{white-space:nowrap;text-align:right;font-weight:700}
+.panel{border:2px solid var(--teal);border-radius:10px;padding:4px 14px 10px;background:var(--tealbg);margin:16px 0}
+.panel h2{margin-top:14px}
+.panel .who{font-size:14px;color:var(--sub);margin:0}
+
+/* 入力 */
+fieldset{border:0;padding:0;margin:30px 0 0;min-width:0}
+legend{font-size:20px;font-weight:800;padding:0;margin-bottom:6px;color:var(--navy)}
+.f{margin-top:16px}
+.f label,.f .lab{display:block;font-weight:700}
+.f small{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.f input,.f select{width:100%;min-width:0;height:54px;padding:0 12px;border:2px solid #7d8a97;border-radius:8px;background:#fff;font-size:18px;margin-top:6px;-webkit-appearance:none;appearance:none}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 .f input{font-size:16px;padding:0 4px}
+.row3 .err{font-size:13px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin-top:12px}
+.item b{display:block}
+.item b span{font-weight:400;font-size:13px;color:var(--sub)}
+.item .row{margin-top:2px}.item .f{margin-top:6px}
+.item .f input{height:48px;font-size:16px}
+.total{margin-top:16px;padding:14px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;display:flex;justify-content:space-between}
+.chk{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:15px 14px;margin-top:10px;font-weight:600;line-height:1.6;cursor:pointer}
+.chk input{flex:none;width:30px;height:30px;margin:0;accent-color:var(--ok)}
+.chk:has(input:checked){border-color:var(--ok);background:#eef8f2}
+.agree{font-weight:700;margin:26px 0 0;background:var(--pale);padding:14px}
+.err{color:var(--red);font-weight:700;font-size:15px;margin:6px 0 0}
+.bad-f input,.bad-f canvas,.bad-f.chk{border-color:var(--red)!important}
+.sig{position:relative;margin-top:6px}
+canvas{display:block;width:100%;height:210px;border:2px solid #7d8a97;border-radius:8px;background:#fff;touch-action:none}
+.sig span{position:absolute;inset:0;display:grid;place-items:center;color:#6d7480;pointer-events:none;font-size:17px}
+.sighead{display:flex;justify-content:space-between;align-items:flex-end}
+.clear{background:#fff;border:2px solid #7d8a97;border-radius:8px;padding:7px 14px;font-weight:700;min-height:44px}
+.btn-navy{background:var(--navy);color:#fff;margin-top:26px}
+.btn-teal{background:var(--teal);color:#fff;margin-top:26px}
+.btn-hold{display:block;margin:26px auto 0;background:none;border:0;color:var(--sub);font-size:14px;padding:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dark .btn-hold{color:#fff;border:2px solid #7e95ad;border-radius:12px;width:100%;font-size:17px;font-weight:700;background:linear-gradient(var(--navy2),var(--navy2)) no-repeat 0/0 100%}
+.btn-hold.holding{background-size:100% 100%!important;transition:background-size 1.5s linear}
+.done h1{font-size:clamp(24px,7.6vw,32px);margin-top:4vh;color:#fff}
+.done .big{font-size:18px;margin:8px 0 0}
+.copy{margin-top:20px;background:#fff;color:var(--ink);border-radius:10px;padding:6px 14px}
+.copy div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #dde4ea;font-size:15px}
+.copy div:last-child{border:0}
+.copy dt{color:var(--sub)}.copy dd{margin:0;font-weight:700;text-align:right}
+.send{margin-top:18px;padding:14px;border-radius:10px;background:var(--navy2);font-weight:700}
+.send.ok{background:#17663c}.send.wait{background:#ffe2a3;color:#33270a}
+@media (max-width:380px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.row3 .f:last-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.btn-hold.holding{transition-timing-function:steps(3)}}
+</style>
+</head>
+<body>
+
+<main id="home" class="dark" hidden><div class="wrap">
+  <p class="brand">SUPレンタル<small>マリンベース TaniYan　利用同意書（アプリ第1版）</small></p>
+  <dl class="state">
+    <div><dt>Googleとの接続</dt><dd id="s-link"></dd></div>
+    <div><dt>未送信の同意書</dt><dd id="s-wait"></dd></div>
+    <div><dt>最後に保存した時刻</dt><dd id="s-last"></dd></div>
+  </dl>
+  <p class="note" id="s-err" role="status"></p>
+  <div class="push">
+    <button class="btn btn-main" id="start">新しい貸出を入力する</button>
+    <button class="btn btn-line" id="retry">未送信分を今すぐ送る</button>
+    <button class="btn btn-line" id="to-set">Googleとの接続設定</button>
+  </div>
+</div></main>
+
+<main id="set" class="dark set" hidden><div class="wrap">
+  <p class="brand" style="font-size:26px">Googleとの接続設定</p>
+  <p class="note">JOKIGENの同意書と同じ合言葉です。この端末の中だけに保存されます。</p>
+  <label for="i-key">合言葉（英数字12文字）</label>
+  <input id="i-key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <details><summary>保存先のURLを変える（ふだんは不要）</summary>
+    <label for="i-url">ウェブアプリのURL</label>
+    <input id="i-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </details>
+  <div class="push">
+    <p class="msg" id="set-msg" role="status" hidden></p>
+    <button class="btn btn-main" id="link">接続を確認して保存</button>
+    <button class="btn btn-line" id="back">戻る</button>
+  </div>
+</div></main>
+
+<!-- 店舗入力 -->
+<main id="staff" class="paper" hidden><form class="wrap" id="staff-form" novalidate autocomplete="off">
+  <p class="top"><span>店舗が入力</span><span>入力したらお客様に渡します</span></p>
+  <h1>貸出条件の入力</h1>
+  <p class="lead">場所・電話・空気圧などは、前回の入力が残ります。</p>
+
+  <fieldset><legend>貸出条件</legend>
+    <div class="f" data-f="date"><label for="date">利用日</label><input id="date" type="date"></div>
+    <div class="row3">
+      <div class="f" data-f="out"><label for="out">貸出</label><input id="out" type="time"></div>
+      <div class="f" data-f="land"><label for="land">上陸予定</label><input id="land" type="time"></div>
+      <div class="f" data-f="due"><label for="due">返却期限</label><input id="due" type="time"></div>
+    </div>
+    <div class="f" data-f="place"><label for="place">受渡・返却場所</label><input id="place" type="text" maxlength="60" data-keep></div>
+    <div class="f" data-f="shopTel"><label for="shopTel">店舗電話</label><input id="shopTel" type="tel" inputmode="tel" maxlength="24" data-keep></div>
+    <div class="row">
+      <div class="f" data-f="boats"><label for="boats">艇数<small>1艇 5,000円</small></label><input id="boats" type="number" inputmode="numeric" min="1" max="20" step="1" value="1"></div>
+      <div class="f" data-f="extra"><label for="extra">追加品（円）<small>なければ0</small></label><input id="extra" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+    </div>
+    <div class="total"><span>合計（税込）</span><span id="sum">5,000円</span></div>
+  </fieldset>
+
+  <fieldset><legend>利用区域・出艇の条件</legend>
+    <div class="f" data-f="launch"><label for="launch">出艇・上陸場所</label><input id="launch" type="text" maxlength="60" data-keep></div>
+    <div class="f" data-f="area"><label for="area">利用範囲の目印／添付地図番号</label><input id="area" type="text" maxlength="80" data-keep></div>
+    <div class="f" data-f="checkWay"><label for="checkWay">当日の出艇確認方法</label><input id="checkWay" type="text" maxlength="60" placeholder="例：出艇前に店舗へ電話" data-keep></div>
+    <div class="f" data-f="stopWay"><label for="stopWay">店舗からの中止連絡方法</label><input id="stopWay" type="text" maxlength="60" placeholder="例：携帯へ電話" data-keep></div>
+  </fieldset>
+
+  <fieldset><legend>貸出品と貸出時の状態</legend>
+    <p class="small" style="margin:0">お客様と一緒に確認・撮影してから入力します。貸さない物は空欄のままにします。</p>
+    <div id="items"></div>
+    <datalist id="states"><option value="目立つ傷なし"><option value="作動確認済み・傷なし"><option value="小傷あり（写真参照）"></datalist>
+    <div class="row">
+      <div class="f" data-f="psi"><label for="psi">指定空気圧（PSI）</label><input id="psi" type="text" inputmode="decimal" maxlength="10" data-keep></div>
+      <div class="f" data-f="load"><label for="load">耐荷重（kg）</label><input id="load" type="text" inputmode="decimal" maxlength="10" data-keep></div>
+    </div>
+    <div class="f" data-f="photo"><label for="photo">写真番号／既存傷の補足<small>任意</small></label><input id="photo" type="text" maxlength="120"></div>
+  </fieldset>
+
+  <div class="f" data-f="staffName"><label for="staffName">店舗担当</label><input id="staffName" type="text" maxlength="30" data-keep></div>
+  <button class="btn btn-teal" type="submit">お客様に渡す</button>
+  <button type="button" class="btn-hold" data-hold="home">長押しで入力をやめて戻る</button>
+</form></main>
+
+<!-- お客様の同意書 -->
+<main id="form" class="paper" hidden><form class="wrap" id="cust-form" novalidate autocomplete="off">
+  <p class="top"><span>マリンベース TaniYan</span><span id="ver"></span></p>
+  <div id="doc"></div>
+  <fieldset><legend>ご利用者の記入</legend>
+    <div class="f" data-f="name"><label for="name">利用者氏名</label><input id="name" type="text" maxlength="60"></div>
+    <div class="f" data-f="tel"><label for="tel">当日つながる携帯</label><input id="tel" type="tel" inputmode="tel" maxlength="24"></div>
+    <div class="f" data-f="addr"><label for="addr">住所</label><input id="addr" type="text" maxlength="120"></div>
+    <div class="f" data-f="mate"><label for="mate">同行者（氏名）<small>単独での利用はできません</small></label><input id="mate" type="text" maxlength="80"></div>
+    <div class="f" data-f="eName"><label for="eName">緊急連絡先（同行者以外）氏名</label><input id="eName" type="text" maxlength="60"></div>
+    <div class="f" data-f="eTel"><label for="eTel">緊急連絡先の電話</label><input id="eTel" type="tel" inputmode="tel" maxlength="24"></div>
+  </fieldset>
+  <fieldset><legend>確認事項</legend><div id="checks"></div></fieldset>
+  <p class="agree" id="agree"></p>
+  <div class="f" data-f="sig">
+    <div class="sighead"><span class="lab" id="siglab">利用者自署</span><button type="button" class="clear" id="clear">書き直す</button></div>
+    <div class="sig"><canvas id="pad" role="img" aria-labelledby="siglab"></canvas><span id="hint">枠の中に指でお名前を書いてください</span></div>
+  </div>
+  <button class="btn btn-navy" type="submit" id="submit">同意して署名を提出する</button>
+  <button type="button" class="btn-hold" data-hold="staff" data-keep-staff>スタッフ用：長押しで店舗入力に戻る</button>
+</form></main>
+
+<main id="done" class="dark done" hidden><div class="wrap">
+  <h1>ご署名<br>ありがとうございました</h1>
+  <p class="big">この画面は控えとして撮影できます。<br>撮影が済んだら、スタッフへお返しください。</p>
+  <dl class="copy" id="copy"></dl>
+  <p class="send" id="send" role="status"></p>
+  <div class="push"><button type="button" class="btn-hold" data-hold="home">スタッフ用：長押しで最初の画面へ</button></div>
+</div></main>
+
+<script>
+"use strict";
+/* ============================================================
+   同意書の文面（草案v2をもとに作成）。画面と保存PDFの両方に使われます。
+   文面を変えたら VERSION も必ず変えてください。
+   ============================================================ */
+const VERSION = "SUP 2026年12月版";
+const PRICE = 5000;
+const AGREEMENT = [
+  {t:"title", x:"SUPレンタル利用同意書"},
+  {t:"lead",  x:"ガイド同行なしのレンタルです。利用者1名につき1通。内容を読み、店舗と確認のうえ署名してください。金額はすべて税込です。"},
+  {t:"cond"},
+  {t:"h", x:"02　利用区域・出艇の条件"},
+  {t:"p", x:"出艇・上陸場所、利用範囲、出艇確認と中止連絡の方法は、上の「貸出条件」のとおりです。下の「確認事項」の4項目も必ずお読みください。"},
+  {t:"h", x:"03　事故・中止と返却"},
+  {t:"p", x:"転落・漂流・衝突等の危険があります。海の事故は118番、救急は119番へ。安全確保を優先し、位置と人数を伝え、店舗にも速やかに連絡してください。流失品を無理に追わないでください。"},
+  {t:"p", x:"店舗の中止指示に従い、返却が遅れる場合は早めに連絡してください。天候・機材不良等で安全上出艇できない場合は全額返金。出艇後の中止は原因・利用状況に応じて返金を協議します。"},
+  {t:"p", x:"当店は機材を点検し、取扱方法と利用条件を説明します。当店の責任による損害は法令に従い対応します。"},
+  {t:"h", x:"04　貸出・返却時に双方で確認すること"},
+  {t:"p", x:"貸出前と返却時に、数量・作動・傷・付属品を一緒に確認し、機材を撮影します。貸出時の状態は次のとおりです。"},
+  {t:"items"},
+  {t:"h", x:"05　運搬・使用上の注意"},
+  {t:"p", x:"車内で固定し、引きずり、岩場への乗り上げ、過加圧、炎天下や高温の車内への放置を避けます。ポンプは水や砂を避け、説明どおりに使用します。破損・空気漏れ・紛失・盗難時は使用を中止し、安全を確保して店舗に連絡します。無断修理や廃棄はせず、破損部品も返却します。盗難は警察へ届けます。"},
+  {t:"h", x:"06　破損・紛失等の弁償"},
+  {t:"p", x:"貸出から返却まで、運搬・保管中を含め、利用者の故意・過失によって生じた損害は、その責任の範囲でご負担いただきます。通常使用による擦れ・経年劣化、既存の傷、機材の不具合など、利用者に責任のない損害は対象外です。盗難・流失も管理状況や発生原因を確認し、一律には請求しません。"},
+  {t:"table", x:[
+    ["状態","負担額の決め方"],
+    ["修理できる場合","必要な部品代・修理工賃の実費。修理費が事故直前の時価を超える場合は時価が上限。"],
+    ["修理不能・紛失","同等品の中古価格、使用年数、状態等から算定した事故直前の時価から残存価値を控除。"]]},
+  {t:"p", x:"八丈島からの修理・代替品手配に必要な合理的送料は実費を加算し、保険等で補填された分は差し引きます。返却後に判明した不具合も速やかに連絡し、原因を確認します。写真・見積書等と金額の内訳を提示し、双方で内容を確認のうえ、支払方法と期限を協議します。"},
+  {t:"h", x:"07　弁償の参考価格（税込）"},
+  {t:"p", x:"新品販売価格の目安で、一律の請求額ではありません。", c:"small"},
+  {t:"table", c:"money", x:[
+    ["品名・単位","参考価格"],
+    ["Bifanuo SUP 付属品込み1式","12,998円"],
+    ["TOPUMP TPS260 電動ポンプ1台","17,005円"],
+    ["Abahub 交換用パドル1本","3,399円"],
+    ["チャンバラ用遊具2本組","5,360円"]]},
+  {t:"p", x:"一部の破損・紛失は該当部分のみを算定します。セットと付属品は重複請求しません。未掲載品も06に従います。", c:"small"},
+  {t:"h", x:"08　返却確認・控え・個人情報"},
+  {t:"p", x:"返却時の確認は、店舗で機材を一緒に確認・撮影して行います。返却確認は弁償額の確定を意味しません。"},
+  {t:"p", x:"控えは、署名後に表示される画面を撮影していただくか、お申し出によりPDFでお渡しします。個人情報は貸出管理、緊急連絡、事故・精算対応に利用します。"}
+];
+const CHECKS = [
+  "店舗と地図で範囲を確認し、指定した湾内だけで利用します。底土海水浴場、湾外、航路、船の出入口、遊泳区域、立入禁止区域には入りません。場所を無断で変更しません。",
+  "利用は18歳以上で、自力で再乗艇・方向転換・帰着ができる経験者に限ります。単独行動、二人乗り、第三者への又貸し・交代、飲酒後や体調不良時の利用は禁止です。",
+  "現地から出艇前に店舗へ連絡し、確認が取れなければ出艇しません。店舗の確認後も、沖向きの風、強風、うねり、雷、視界不良など危険があれば中止し、上陸後も連絡します。",
+  "使用中は体に合うライフジャケットとリーシュを正しく装着し、防水した携帯電話と笛を身につけます。定員・耐荷重を守り、他の利用者や船、岩場から十分に離れます。",
+  "利用条件と弁償の範囲・算定方法、参考価格について説明を受け、貸出時の状態を確認し、同意します。"
+];
+const AGREE_TEXT = "私は以上の内容を確認・理解したうえで同意し、ガイド同行なしでSUPをレンタルします。";
+// 貸出品（must: 必ず入力する物）
+const ITEMS = [
+  {k:"sup",  n:"SUP本体・バルブ", must:true},
+  {k:"fin",  n:"フィン・固定具", must:true},
+  {k:"pad",  n:"パドル・接続部", must:true},
+  {k:"leash",n:"リーシュ・ベルト", must:true},
+  {k:"lj",   n:"ライフジャケット・笛", must:true},
+  {k:"pump", n:"電動ポンプ・ホース・電源類"},
+  {k:"bag",  n:"収納バッグ・その他"},
+  {k:"toy",  n:"追加遊具（本数）"}
+];
+/* ===================== 文面ここまで ===================== */
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; };
+const yen = n => n.toLocaleString("ja-JP")+"円";
+
+/* --- 端末内の保存 --- */
+const K = {q:"sup-doui-queue", c:"sup-doui-link", l:"sup-doui-last", d:"sup-doui-defaults", j:"jokigen-doui-link"};
+const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } };
+const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch{ return false; } };
+let memory = [];
+const queue = () => load(K.q,[]).concat(memory);
+const dequeue = id => { memory = memory.filter(r=>r.id!==id); const q=load(K.q,[]); if(q.some(r=>r.id===id)) save(K.q,q.filter(r=>r.id!==id)); };
+// 同じ端末でJOKIGENの同意書を接続済みなら、その設定をそのまま使う
+const getLink = () => load(K.c,null) || load(K.j,null);
+
+/* --- 画面の切替 --- */
+let current="";
+function show(id){
+  current=id;
+  for(const s of ["home","set","staff","form","done"]) $(s).hidden = s!==id;
+  scrollTo(0,0);
+  if(id==="home") drawHome();
+}
+let lastError="";
+function drawHome(){
+  const linked=!!getLink(), n=queue().length;
+  $("s-link").textContent = linked ? "接続済み" : "未接続"; $("s-link").className = linked?"":"bad";
+  $("s-wait").textContent = n+"件"; $("s-wait").className = n?"bad":"";
+  $("s-last").textContent = load(K.l,"まだありません");
+  $("retry").hidden = !n || !linked;
+  $("s-err").textContent = !linked ? "接続するまで、署名はこの端末の中だけに残ります。先に接続設定をしてください。" : n ? lastError : "";
+}
+
+/* --- Googleへの送信 --- */
+async function call(link, body, ms){
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms);
+  try{
+    const r=await fetch(link.url,{method:"POST",body:JSON.stringify({...body,key:link.key}),headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ac.signal});
+    return JSON.parse(await r.text());
+  } finally { clearTimeout(t); }
+}
+let running=null;
+function flush(){ return running ??= doFlush().finally(()=>{ running=null; if(current==="home") drawHome(); }); }
+async function doFlush(){
+  const link=getLink(); if(!link) return;
+  const tried=new Set();
+  for(;;){
+    const rec=queue().find(r=>!tried.has(r.id)); if(!rec) break;
+    tried.add(rec.id);
+    let res;
+    try{ res=await call(link,{action:"save",record:rec},90000); }
+    catch{ lastError="送信できませんでした。電波が戻ると自動で送り直します。"; break; }
+    if(res && res.ok===true && res.id===rec.id){
+      dequeue(rec.id); lastError="";
+      save(K.l,new Date().toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}));
+    }else{
+      lastError = res && res.error==="key" ? "合言葉が一致しません。接続設定を確認してください。" : "Google側でエラーが出ています："+((res&&res.error)||"原因不明");
+      if(res && res.error==="key") break;
+    }
+  }
+}
+addEventListener("online",flush);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) flush(); });
+setInterval(()=>{ if(queue().length) flush(); },60000);
+
+/* --- 接続設定 --- */
+const DEFAULT_URL="https://script.google.com/macros/s/AKfycbyUWkjmEewRO3CKRz1Sz97WHDQrWpqeB1ijoTOCdZgPjJ5FXHMCVgDtJsR1yTnsyNKj7w/exec";
+function say(text,kind){ const m=$("set-msg"); m.hidden=!text; m.textContent=text; m.className="msg "+(kind||""); if(text) m.scrollIntoView({block:"nearest"}); }
+$("to-set").onclick=()=>{ const c=getLink()||{url:DEFAULT_URL,key:""}; $("i-url").value=c.url; $("i-key").value=""; $("i-key").placeholder=c.key?"設定済み（変えるときだけ入力）":""; say(""); show("set"); };
+$("back").onclick=()=>show("home");
+$("link").onclick=async()=>{
+  document.activeElement?.blur?.();
+  const clean=v=>v.normalize("NFKC").replace(/[\s\u200b-\u200d\ufeff"'`]/g,"");
+  const found=clean($("i-url").value||DEFAULT_URL).match(/https:\/\/script\.google\.com\/[^?#]+\/exec/);
+  const link={url:found?found[0]:"",key:clean($("i-key").value)||(getLink()||{key:""}).key};
+  if(!link.url) return say("保存先のURLが正しくありません。/exec で終わるURLを入れてください。","bad");
+  if(!link.key) return say("合言葉を入力してください。","bad");
+  if(/script\.google\.com|docs\.google\.com/.test(link.key)) return say("合言葉の欄にURLが入っています。「設定」シートのB1にある英数字12文字を入れてください。","bad");
+  say("確認しています…（最大30秒）"); $("link").disabled=true;
+  try{
+    const r=await call(link,{action:"ping"},30000);
+    if(r.ok===true){
+      if(!save(K.c,link)) return say("この端末に設定を保存できません。プライベートブラウズ（シークレット）を解除してください。","bad");
+      navigator.storage?.persist?.().catch(()=>{});
+      say("接続できました。最初の画面に戻ります。","good"); flush();
+      setTimeout(()=>{ if(current==="set") show("home"); },2000);
+    }else say(r.error==="key" ? "合言葉が違います（入力は"+link.key.length+"文字）。JOKIGEN一覧の「設定」シートB1をもう一度コピーしてください。" : "Google側でエラーが出ています："+r.error,"bad");
+  }catch(e){
+    say((navigator.onLine ? "Googleにつながりませんでした。広告ブロックを切るか、SafariやChromeで開き直してください。" : "電波がありません。つながる場所でもう一度押してください。")+"\n（詳細："+(e&&e.name||"")+" "+(e&&e.message||"")+"）","bad");
+  }finally{ $("link").disabled=false; }
+};
+$("retry").onclick=async()=>{ $("retry").disabled=true; $("s-err").textContent="送信しています…"; await flush(); $("retry").disabled=false; drawHome(); };
+
+/* --- 入力欄の補助 --- */
+function mark(f,text){
+  const b=document.querySelector(`[data-f="${f}"]`); if(!b) return;
+  b.classList.toggle("bad-f",!!text);
+  const old=b.classList.contains("chk")?b.nextElementSibling:b.querySelector(":scope > .err");
+  if(old&&old.classList.contains("err")) old.remove();
+  if(text){ const e=el("p","err",text); e.setAttribute("role","alert"); b.classList.contains("chk")?b.after(e):b.append(e); }
+}
+for(const fm of document.querySelectorAll("form")) fm.addEventListener("input",e=>{ const b=e.target.closest("[data-f]"); if(b) mark(b.dataset.f,""); });
+const v = id => $(id).value.normalize("NFKC").replace(/\s+/g," ").trim();
+const telOf = id => $(id).value.normalize("NFKC").trim().replace(/[‐-―ー−]/g,"-");
+const telOk = t => /^[\d+\-() ]+$/.test(t) && t.replace(/\D/g,"").length>=10 && t.replace(/\D/g,"").length<=15;
+const pad2 = n => String(n).padStart(2,"0");
+const today = () => { const d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); };
+const nowTime = () => { const d=new Date(); return pad2(d.getHours())+":"+pad2(d.getMinutes()); };
+function scrollToFirst(errs){ document.querySelector(`[data-f="${errs[0]}"]`).scrollIntoView({block:"center"}); }
+
+/* --- 店舗入力 --- */
+ITEMS.forEach(it=>{
+  const box=el("div","item"); box.dataset.f="it-"+it.k;
+  const b=el("b","",it.n); if(!it.must) b.append(el("span",""," （任意）")); box.append(b);
+  const row=el("div","row");
+  const a=el("div","f"); a.append(el("label","","識別番号・数量")); const ia=el("input"); ia.id="id-"+it.k; ia.maxLength=40; ia.dataset.keep=""; a.append(ia);
+  const c=el("div","f"); c.append(el("label","","貸出時の傷・状態")); const ic=el("input"); ic.id="st-"+it.k; ic.maxLength=80; ic.setAttribute("list","states"); c.append(ic);
+  a.querySelector("label").htmlFor=ia.id; c.querySelector("label").htmlFor=ic.id;
+  row.append(a,c); box.append(row); $("items").append(box);
+});
+const keepFields = () => [...document.querySelectorAll("#staff [data-keep]")];
+function boatsN(){ const n=Number($("boats").value); return Number.isInteger(n)?n:NaN; }
+function extraN(){ const t=String($("extra").value).trim(); if(t==="") return 0; const n=Number(t); return Number.isInteger(n)?n:NaN; }
+function drawSum(){ const b=boatsN(), x=extraN(); $("sum").textContent = (b>=1 && x>=0) ? yen(b*PRICE+x) : "—"; }
+$("boats").addEventListener("input",drawSum); $("extra").addEventListener("input",drawSum);
+let staff=null;   // 店舗が入れた内容
+function startStaff(){
+  $("staff-form").reset();
+  const d=load(K.d,{});
+  for(const i of keepFields()) i.value = d[i.id] ?? (i.id==="staffName" ? "谷口" : "");
+  $("date").value=today(); $("out").value=nowTime(); $("boats").value=1; $("extra").value=0; drawSum();
+  document.querySelectorAll("#staff .err").forEach(e=>e.remove()); document.querySelectorAll("#staff .bad-f").forEach(e=>e.classList.remove("bad-f"));
+  show("staff");
+}
+$("start").onclick=startStaff;
+$("staff-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const errs=[]; const need=(f,bad,t)=>{ mark(f,bad?t:""); if(bad) errs.push(f); };
+  need("date",!$("date").value,"利用日を選んでください。");
+  need("out",!$("out").value,"貸出時刻を入れてください。");
+  need("land",!$("land").value,"上陸予定を入れてください。");
+  need("due",!$("due").value || ($("out").value && $("due").value<=$("out").value),"返却期限を入れてください（貸出より後の時刻）。");
+  need("place",!v("place"),"受渡・返却場所を入れてください。");
+  need("shopTel",!telOk(telOf("shopTel")),"店舗電話を市外局番から入れてください。");
+  need("boats",!(boatsN()>=1 && boatsN()<=20),"艇数を1以上で入れてください。");
+  need("extra",!(extraN()>=0),"追加品の金額を0以上の整数で入れてください。");
+  need("launch",!v("launch"),"出艇・上陸場所を入れてください。");
+  need("area",!v("area"),"利用範囲の目印か地図番号を入れてください。");
+  need("checkWay",!v("checkWay"),"出艇確認の方法を入れてください。");
+  need("stopWay",!v("stopWay"),"中止連絡の方法を入れてください。");
+  ITEMS.forEach(it=>{
+    const id=v("id-"+it.k), st=v("st-"+it.k);
+    if(it.must && !id) need("it-"+it.k,true,"識別番号か数量を入れてください。");
+    else need("it-"+it.k, !!id && !st, "貸出時の状態を入れてください（傷がなければ「目立つ傷なし」）。");
+    if(!id && st) need("it-"+it.k,true,"状態を書く場合は識別番号・数量も入れてください。");
+  });
+  need("psi",!v("psi"),"指定空気圧を入れてください。");
+  need("load",!v("load"),"耐荷重を入れてください。");
+  need("staffName",!v("staffName"),"店舗担当を入れてください。");
+  if(errs.length) return scrollToFirst(errs);
+  const d={}; for(const i of keepFields()) d[i.id]=i.value.trim(); save(K.d,d);
+  const boats=boatsN(), extra=extraN();
+  staff={date:$("date").value,out:$("out").value,land:$("land").value,due:$("due").value,place:v("place"),shopTel:telOf("shopTel"),
+    boats,extra,total:boats*PRICE+extra,launch:v("launch"),area:v("area"),checkWay:v("checkWay"),stopWay:v("stopWay"),
+    items:ITEMS.filter(it=>v("id-"+it.k)).map(it=>[it.n,v("id-"+it.k),v("st-"+it.k)]),
+    psi:v("psi"),load:v("load"),photo:v("photo"),staffName:v("staffName")};
+  startCustomer();
+});
+const dateJa = s => { const [y,m,d]=s.split("-").map(Number); return y+"年"+m+"月"+d+"日"; };
+function condRows(s){ return [
+  ["利用日",dateJa(s.date)],["貸出",s.out],["上陸予定",s.land],["返却期限",s.due],
+  ["受渡・返却場所",s.place],["店舗電話",s.shopTel],
+  ["料金","1艇 5,000円 × "+s.boats+"艇 ＋ 追加品 "+yen(s.extra)+" ＝ 合計 "+yen(s.total)],
+  ["出艇・上陸場所",s.launch],["利用範囲の目印／地図番号",s.area],["当日の出艇確認方法",s.checkWay],["店舗からの中止連絡方法",s.stopWay]
+]; }
+function itemRows(s){ return [["貸出品","識別番号・数量","貸出時の傷・状態"]].concat(s.items).concat([
+  ["指定空気圧・耐荷重","—",s.psi+" PSI ／ "+s.load+" kg"]]).concat(s.photo?[["写真番号／補足","—",s.photo]]:[]); }
+
+/* --- 文面の表示 --- */
+function kvTable(rows){ const t=el("table"); rows.forEach(([k,x])=>{ const tr=el("tr"); tr.append(el("td","k",k),el("td","",x)); t.append(tr); }); return t; }
+function gridTable(rows,cls){ const t=el("table"); rows.forEach((r,i)=>{ const tr=el("tr"); r.forEach((x,j)=>tr.append(el(i?"td":"th", (cls==="money"&&i&&j===r.length-1)?"money":"", x))); t.append(tr); }); return t; }
+function drawDoc(){
+  $("ver").textContent=VERSION;
+  const d=$("doc"); d.textContent="";
+  for(const b of AGREEMENT){
+    let e;
+    if(b.t==="title") e=el("h1","",b.x);
+    else if(b.t==="lead") e=el("p","lead",b.x);
+    else if(b.t==="h") e=el("h2","",b.x);
+    else if(b.t==="cond"){ e=el("div","panel"); e.append(el("h2","","01　貸出条件"),el("p","who","店舗が記入しました。内容に誤りがあれば、署名の前にスタッフへお伝えください。"),kvTable(condRows(staff))); }
+    else if(b.t==="items") e=gridTable(itemRows(staff));
+    else if(b.t==="table") e=gridTable(b.x,b.c);
+    else e=el("p",b.c||"",b.x);
+    d.append(e);
+  }
+}
+CHECKS.forEach((x,i)=>{ const l=el("label","chk"), c=el("input"); c.type="checkbox"; c.id="c"+i; l.dataset.f="c"+i; l.append(c,el("span","",x)); $("checks").append(l); });
+$("agree").textContent=AGREE_TEXT;
+
+/* --- 署名欄 --- */
+const pad=$("pad"), ctx=pad.getContext("2d");
+let strokes=[], active=null, base=null;
+function ink(c,s,w){
+  c.lineCap=c.lineJoin="round"; c.strokeStyle=c.fillStyle="#10182a"; c.lineWidth=w;
+  for(const p of s){
+    c.beginPath();
+    if(p.length===1){ c.arc(p[0][0],p[0][1],w/2,0,7); c.fill(); continue; }
+    c.moveTo(...p[0]);
+    for(let i=1;i<p.length-1;i++) c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
+    c.lineTo(...p[p.length-1]); c.stroke();
+  }
+}
+function redraw(){
+  const w=pad.clientWidth,h=pad.clientHeight; if(!w) return;
+  const r=devicePixelRatio||1;
+  if(base && base.w!==w && strokes.length){ const k=Math.min(w/base.w,1); if(k<1) strokes=strokes.map(p=>p.map(([x,y])=>[x*k,y*k])); }
+  base={w,h};
+  pad.width=Math.round(w*r); pad.height=Math.round(h*r); ctx.setTransform(r,0,0,r,0,0); ink(ctx,strokes,3);
+  $("hint").hidden=strokes.length>0;
+}
+const at=e=>{ const b=pad.getBoundingClientRect(); return [e.clientX-b.left-pad.clientLeft,e.clientY-b.top-pad.clientTop]; };
+pad.addEventListener("pointerdown",e=>{ if(active!==null||e.button>0) return; e.preventDefault(); document.activeElement?.blur?.(); active=e.pointerId; try{pad.setPointerCapture(active);}catch{} strokes.push([at(e)]); redraw(); mark("sig",""); });
+pad.addEventListener("pointermove",e=>{ if(e.pointerId!==active) return; const ev=e.getCoalescedEvents?.()||[]; for(const x of ev.length?ev:[e]) strokes[strokes.length-1].push(at(x)); redraw(); });
+for(const n of ["pointerup","pointercancel"]) pad.addEventListener(n,e=>{ if(e.pointerId===active) active=null; });
+$("clear").onclick=()=>{ strokes=[]; active=null; redraw(); };
+addEventListener("resize",redraw);
+const inkLength=()=>strokes.reduce((a,p)=>a+p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):s,0),0);
+function signature(){
+  const c=document.createElement("canvas"), w=pad.clientWidth, h=pad.clientHeight, k=900/w;
+  c.width=900; c.height=Math.round(h*k);
+  const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.scale(k,k); ink(x,strokes,3);
+  return {png:c.toDataURL("image/png").split(",")[1],w:c.width,h:c.height};
+}
+
+/* --- お客様の入力と提出 --- */
+function startCustomer(){
+  $("cust-form").reset(); strokes=[]; active=null;
+  document.querySelectorAll("#form .err").forEach(e=>e.remove()); document.querySelectorAll("#form .bad-f").forEach(e=>e.classList.remove("bad-f"));
+  drawDoc(); show("form"); redraw();
+}
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const receiptNo=(s,id)=>"S"+s.date.slice(2).replace(/-/g,"")+"-"+id.slice(0,4).toUpperCase();
+function makeRecord(s,c,sig){
+  const id=newId(), no=receiptNo(s,id);
+  return {id, form:"sup", version:VERSION, date:s.date, name:c.name, tel:c.tel, signedAt:new Date().toISOString(),
+    checks:CHECKS, agree:AGREE_TEXT, agreement:AGREEMENT.filter(b=>b.x), signature:sig,
+    itemsTable:itemRows(s),
+    details:[["受付番号",no]].concat(condRows(s)).concat([
+      ["利用者氏名",c.name],["当日つながる携帯",c.tel],["住所",c.addr],["同行者",c.mate],
+      ["緊急連絡先（同行者以外）",c.eName+"　"+c.eTel],["店舗担当",s.staffName]]),
+    sheet:{headers:["受信日時","受付番号","利用日","利用者氏名","携帯","艇数","合計","貸出","上陸予定","返却期限","出艇・上陸場所","担当","署名日時","版"],
+      row:["@now",no,s.date,c.name,c.tel,String(s.boats),String(s.total),s.out,s.land,s.due,s.launch,s.staffName,"@signedAt",VERSION]},
+    copy:[["受付番号",no],["利用者",c.name],["利用日",dateJa(s.date)],["貸出・上陸予定",s.out+"／"+s.land],["返却期限",s.due],["艇数・合計",s.boats+"艇　"+yen(s.total)],["店舗電話",s.shopTel],["海の事故・救急","118番・119番"]]};
+}
+let submitting=false;
+$("cust-form").addEventListener("submit",async e=>{
+  e.preventDefault(); if(submitting) return;
+  const c={name:v("name"),tel:telOf("tel"),addr:v("addr"),mate:v("mate"),eName:v("eName"),eTel:telOf("eTel")};
+  const digits=t=>t.replace(/\D/g,"");
+  const errs=[]; const need=(f,bad,t)=>{ mark(f,bad?t:""); if(bad) errs.push(f); };
+  need("name",!c.name,"氏名を入力してください。");
+  need("tel",!telOk(c.tel),"当日つながる携帯番号を入力してください。");
+  need("addr",!c.addr,"住所を入力してください。");
+  need("mate",!c.mate,"同行者の氏名を入力してください。単独での利用はできません。");
+  need("eName",!c.eName || c.eName===c.mate,"緊急連絡先は、同行者以外の方の氏名を入力してください。");
+  need("eTel",!telOk(c.eTel) || digits(c.eTel)===digits(c.tel),"緊急連絡先の電話番号を入力してください（ご本人と別の番号）。");
+  CHECKS.forEach((_,i)=>need("c"+i,!$("c"+i).checked,"内容をご確認のうえ、チェックを入れてください。"));
+  need("sig",inkLength()<60,"枠の中に署名してください。");
+  if(errs.length) return scrollToFirst(errs);
+  submitting=true;
+  const rec=makeRecord(staff,c,signature());
+  const q=load(K.q,[]); q.push(rec);
+  const stored=save(K.q,q); if(!stored) memory.push(rec);
+  // 控えの表示
+  const cp=$("copy"); cp.textContent="";
+  rec.copy.forEach(([k,x])=>{ const dv=el("div"); dv.append(el("dt","",k),el("dd","",x)); cp.append(dv); });
+  $("cust-form").reset(); strokes=[]; staff=null;
+  show("done"); submitting=false;
+  const s=$("send"); s.className="send"; s.textContent="保存しています…";
+  await flush();
+  if(queue().some(r=>r.id===rec.id)) await flush();
+  if(!queue().some(r=>r.id===rec.id)){ s.className="send ok"; s.textContent="同意書を保存しました。"; }
+  else{ s.className="send wait"; s.textContent= stored ? "この端末に保存しました。電波がつながると自動で送信します。" : "端末に保存できていません。スタッフへ：送信が終わるまでこの画面を閉じないでください。"; }
+});
+
+/* --- スタッフ用の長押し --- */
+document.querySelectorAll("[data-hold]").forEach(b=>{
+  let t; const stop=()=>{ clearTimeout(t); b.classList.remove("holding"); };
+  const go=()=>{ stop(); const to=b.dataset.hold;
+    if(to==="staff"){ $("cust-form").reset(); strokes=[]; show("staff"); }   // 店舗入力は残したまま戻る
+    else { $("cust-form").reset(); strokes=[]; staff=null; show(to); } };
+  b.addEventListener("pointerdown",()=>{ b.classList.add("holding"); t=setTimeout(go,1500); });
+  for(const n of ["pointerup","pointerleave","pointercancel"]) b.addEventListener(n,stop);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+  b.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.repeat){ b.classList.add("holding"); clearTimeout(t); t=setTimeout(go,1500); } });
+  b.addEventListener("keyup",stop);
+});
+
+show("home"); flush();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
